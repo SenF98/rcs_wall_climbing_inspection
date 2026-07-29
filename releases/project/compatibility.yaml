@@ -1,0 +1,13 @@
+schema_version: 1
+project_version: 0.1.0
+platform_release: 0.2.0-dev
+ros_distribution: humble
+project_api_version: 2
+components:
+  rcs_core_service: ">=0.6.0,<0.7.0"
+  hit_nav_interfaces: ">=1.0.0,<2.0.0"
+contracts:
+  http_prefix: /rcs/api/v1/wall-climbing
+  apply_config_service: /applyPlannerConfig_srv
+  generate_path_service: /generateCoveragePath_srv
+  database_schema: single-deployment
