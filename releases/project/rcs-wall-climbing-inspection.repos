@@ -7,3 +7,7 @@ repositories:
     type: git
     url: https://github.com/SenF98/hit_nav_interfaces.git
     version: 90ee95fe0c302400117da528c3ebafb48239b0a9
+  vcu_interfaces:
+    type: git
+    url: https://github.com/SenF98/vcu_interfaces.git
+    version: ba9762edf649ea0a05e6dadcd4cfeada859492a8

@@ -6,6 +6,7 @@ project_api_version: 2
 components:
   rcs_core_service: ">=0.6.0,<0.7.0"
   hit_nav_interfaces: ">=1.0.0,<2.0.0"
+  vcu_interfaces: ">=1.0.0,<2.0.0"
 contracts:
   http_prefix: /rcs/api/v1/wall-climbing
   apply_config_service: /applyPlannerConfig_srv

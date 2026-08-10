@@ -13,6 +13,9 @@ components:
   hit_nav_interfaces:
     version: 1.0.0
     commit: 90ee95fe0c302400117da528c3ebafb48239b0a9
+  vcu_interfaces:
+    version: 1.0.0
+    commit: ba9762edf649ea0a05e6dadcd4cfeada859492a8
   rcs_wall_climbing_inspection:
     version: 0.1.0
     source: src/rcs_wall_climbing_inspection
