@@ -7,7 +7,6 @@
   <maintainer email="hitrobot@hitrobot.com">HIT Robot</maintainer>
   <license>Apache-2.0</license>
 
-  <buildtool_depend>ament_python</buildtool_depend>
   <depend>rclpy</depend>
   <depend>rcs_core_service</depend>
   <depend>hit_nav_interfaces</depend>
