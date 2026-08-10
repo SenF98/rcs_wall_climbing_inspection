@@ -1,5 +1,5 @@
 """ROS publisher for the latest persisted coverage path."""
-
+# pyright: reportUnknownMemberType=false, reportUnknownArgumentType=false
 from __future__ import annotations
 
 from datetime import datetime
