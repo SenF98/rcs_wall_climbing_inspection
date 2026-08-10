@@ -19,5 +19,3 @@ components:
 external_components:
   frontend:
     status: pending-version-owner
-  coverage_planner:
-    status: pending-version-owner
