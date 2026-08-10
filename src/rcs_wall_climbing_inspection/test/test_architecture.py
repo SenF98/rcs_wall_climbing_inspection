@@ -11,6 +11,7 @@ PUBLIC_CORE_MODULES = {
 }
 ROS_BOUNDARY_FILES = {
     PACKAGE_ROOT / "application.py",
+    PACKAGE_ROOT / "path_publisher.py",
     PACKAGE_ROOT / "planner_gateway.py",
 }
 
@@ -40,7 +41,9 @@ def test_ros_imports_stay_in_adapter_boundary() -> None:
             if not isinstance(node, (ast.Import, ast.ImportFrom)):
                 continue
             module = _imported_module(node)
-            if module and module.startswith(("rclpy", "hit_nav_interfaces")):
+            if module and module.startswith(
+                ("rclpy", "hit_nav_interfaces", "nav_msgs", "geometry_msgs")
+            ):
                 violations.append(f"{path.name}:{node.lineno}:{module}")
     assert violations == []
 

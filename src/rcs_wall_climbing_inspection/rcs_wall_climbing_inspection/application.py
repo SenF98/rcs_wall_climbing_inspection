@@ -10,6 +10,7 @@ from fastapi import APIRouter
 from rclpy.node import Node
 
 from rcs_core_service.project import PROJECT_API_VERSION, ProjectMetadata, ProjectRuntime
+from rcs_wall_climbing_inspection.path_publisher import LatestPathPublisher
 from rcs_wall_climbing_inspection.planner_gateway import PlannerGateway
 from rcs_wall_climbing_inspection.router import create_wall_climbing_router
 from rcs_wall_climbing_inspection.schema import create_wall_climbing_schema
@@ -28,12 +29,22 @@ class WallClimbingApplication:
 
     def __init__(self) -> None:
         self._gateway: PlannerGateway | None = None
+        self._publisher: LatestPathPublisher | None = None
         self._service: CoveragePathService | None = None
 
     def start(self, runtime: ProjectRuntime) -> None:
         create_wall_climbing_schema(runtime.database)
-        self._gateway = PlannerGateway(cast(Node, runtime.node))
-        self._service = CoveragePathService(runtime.database, self._gateway)
+        node = cast(Node, runtime.node)
+        self._gateway = PlannerGateway(node)
+        self._publisher = LatestPathPublisher(node)
+        self._service = CoveragePathService(
+            runtime.database,
+            self._gateway,
+            self._publisher,
+        )
+        latest = self._service.latest()
+        if latest is not None:
+            self._publisher.publish(latest)
         logger.info(
             "event=project_started project=wall_climbing_inspection version=%s",
             __version__,
@@ -50,5 +61,8 @@ class WallClimbingApplication:
         if self._gateway is not None:
             self._gateway.close()
             self._gateway = None
+        if self._publisher is not None:
+            self._publisher.close()
+            self._publisher = None
         self._service = None
         logger.info("event=project_stopped project=wall_climbing_inspection")

@@ -25,14 +25,20 @@ class CoveragePathGateway(Protocol):
     ) -> GeneratedCoveragePath: ...
 
 
+class CoveragePathPublisher(Protocol):
+    def publish(self, path: LatestCoveragePath) -> None: ...
+
+
 class CoveragePathService:
     def __init__(
         self,
         database: DatabaseManager,
         gateway: CoveragePathGateway,
+        publisher: CoveragePathPublisher,
     ) -> None:
         self._database = database
         self._gateway = gateway
+        self._publisher = publisher
         self._generation_lock = threading.Lock()
 
     def generate(self, config: PlannerConfigInput) -> LatestCoveragePath:
@@ -51,7 +57,9 @@ class CoveragePathService:
                         message="coverage planner returned an empty path",
                     )
                 )
-            return replace_latest_path(self._database, config, generated)
+            latest = replace_latest_path(self._database, config, generated)
+            self._publisher.publish(latest)
+            return latest
 
     def latest(self) -> LatestCoveragePath | None:
         return get_latest_path(self._database)

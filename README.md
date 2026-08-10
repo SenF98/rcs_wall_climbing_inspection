@@ -9,6 +9,7 @@
 - 调用 `/applyPlannerConfig_srv` 应用参数
 - 调用 `/generateCoveragePath_srv` 生成 `nav_msgs/Path`
 - 只保存最新一条成功路径，失败时保留上一条记录
+- 通过 transient-local ROS topic 发布最新成功路径
 - 通过 HTTP 生成路径和查询最新路径
 
 ## HTTP API
@@ -20,8 +21,10 @@
 
 - `hit_nav_interfaces/srv/ApplyPlannerConfig`
 - `hit_nav_interfaces/srv/GenerateCoveragePath`
+- `/wall_climbing/coverage_path/latest` (`nav_msgs/msg/Path`，reliable、transient-local、depth 1)
 
-项目不订阅 ROS topic。
+项目不订阅 ROS topic。最新路径仅在成功生成后发布一次；项目启动时如果数据库中
+已有最新路径，也会重新发布一次，供后启动的订阅者读取。
 
 ## 构建与运行
 

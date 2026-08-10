@@ -36,6 +36,11 @@ class FakeGateway:
         )
 
 
+class FakePublisher:
+    def publish(self, _path) -> None:
+        pass
+
+
 def _app(tmp_path: Path):
     config_path = tmp_path / "core.yaml"
     config_path.write_text(
@@ -54,7 +59,11 @@ def _app(tmp_path: Path):
     database.initialize()
     create_core_schema(database)
     create_wall_climbing_schema(database)
-    service = CoveragePathService(database, FakeGateway())  # type: ignore[arg-type]
+    service = CoveragePathService(
+        database,
+        FakeGateway(),  # type: ignore[arg-type]
+        FakePublisher(),  # type: ignore[arg-type]
+    )
     app = create_http_app(
         cast(AppContext, object()),
         config.http.cors_origins,
