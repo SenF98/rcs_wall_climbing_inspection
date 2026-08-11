@@ -7,9 +7,9 @@ project:
 components:
   rcs_platform:
     version: 0.2.0-dev
-    commit: 8c0781fd515105ac50bb9cd95890fa8fe6c69532
+    commit: fb115ad80148568ae124630b7854cdbf60db109b
     contains:
-      - rcs_core_service@0.6.0
+      - rcs_core_service@0.6.1
   hit_nav_interfaces:
     version: 1.0.0
     commit: 90ee95fe0c302400117da528c3ebafb48239b0a9
