@@ -3,6 +3,11 @@
 爬壁机器人覆盖路径规划非标项目仓。项目依赖 `rcs_platform`，只负责六项规划参数、
 覆盖路径生成和最新成功路径存储，不在本仓实现规划算法或底盘控制。
 
+本仓库根目录就是 Wall 的独立 colcon workspace。应用源码保留在本仓 `src/`，release
+manifest 锁定的 Platform 与接口仓导入本仓 `src/_deps/`，并独立生成 `build/`、`install/`
+和 `log/`。Scheduler 不是本 ROS workspace 的构建依赖；交付若包含 Scheduler，应在客户
+BOM 中另行 pin 精确 commit 或 delivery tag。
+
 ## 功能
 
 - 接收起点、扫描区域和扫描间距参数
@@ -26,14 +31,24 @@
 项目不订阅 ROS topic。最新路径仅在成功生成后发布一次；项目启动时如果数据库中
 已有最新路径，也会重新发布一次，供后启动的订阅者读取。
 
-## 构建与运行
+## 首次搭建、构建与运行
 
 ```bash
+mkdir -p ~/code/rcs
+cd ~/code/rcs
+git clone https://github.com/SenF98/rcs_wall_climbing_inspection.git
+cd rcs_wall_climbing_inspection
+
+mkdir -p src/_deps
 vcs import src/_deps < releases/project/rcs-wall-climbing-inspection.repos
+rosdep install --from-paths src --ignore-src -y
 colcon build --symlink-install --packages-up-to rcs_wall_climbing_inspection
 source install/setup.zsh
 ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 ```
+
+不要从外层 `~/code/rcs` 管理目录运行 colcon。切换到 Rail 或 Platform 时开启新 shell，
+不要叠加 source 不同应用 workspace 的 install。
 
 ## 验证
 
