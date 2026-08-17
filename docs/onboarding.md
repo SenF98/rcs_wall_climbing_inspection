@@ -48,3 +48,15 @@ ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 Wall、Rail 和 Platform 各自拥有独立的 `build/`、`install/`、`log/`。不要在同一个 shell
 叠加 source 多个应用 workspace；切换项目时开启新 shell，先 source ROS 2 underlay，再
 进入目标仓库并 source 该仓自己的 `install/setup.zsh`。
+
+## IDE / Pyright
+
+直接打开本仓库根目录作为 IDE/Pylance 的项目根，并使用根目录的 `pyrightconfig.json`；不要打开管理目录 `~/code/rcs` 代替本仓库，也不要把并列的 Platform checkout 加入分析路径。
+
+从本仓库根运行：
+
+```bash
+pyright --project pyrightconfig.json
+```
+
+配置会解析本仓源码、release manifest 导入到 `src/_deps/` 的 Platform，以及本仓 `install/` 中生成的接口包。`src/_deps/rcs_platform` 是当前应用 release pin 的依赖快照；如果其中不存在某个 Core 符号（例如某些版本没有 `CoreRuntime`），这是版本/API 差异，不通过 IDE 配置伪造兼容导出。

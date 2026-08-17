@@ -1,0 +1,23 @@
+{
+  "include": [
+    "src/rcs_wall_climbing_inspection/rcs_wall_climbing_inspection",
+    "src/rcs_wall_climbing_inspection/test"
+  ],
+  "exclude": [
+    "**/__pycache__",
+    "**/.pytest_cache",
+    "**/*_pb2*"
+  ],
+  "typeCheckingMode": "basic",
+  "pythonVersion": "3.10",
+  "extraPaths": [
+    "src/rcs_wall_climbing_inspection",
+    "src/_deps/rcs_platform/src/rcs_core_service",
+    "install/hit_nav_interfaces/local/lib/python3.10/dist-packages",
+    "/home/vscode/.local/lib/python3.10/site-packages",
+    "/usr/lib/python3/dist-packages",
+    "/opt/ros/humble/lib/python3.10/site-packages",
+    "/opt/ros/humble/local/lib/python3.10/dist-packages"
+  ],
+  "reportMissingTypeStubs": "none"
+}
