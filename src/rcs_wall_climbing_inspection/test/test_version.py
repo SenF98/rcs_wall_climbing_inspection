@@ -32,9 +32,9 @@ def test_project_package_and_bom_versions_match() -> None:
     component = components["rcs_wall_climbing_inspection"]
     assert isinstance(component, dict)
 
-    assert root.findtext("version") == __version__ == component["version"] == "0.1.0"
+    assert root.findtext("version") == __version__ == component["version"] == "0.2.0"
     assert WallClimbingApplication.metadata.version == __version__
-    assert project["version"] == "0.1.0"
+    assert project["version"] == "0.2.0"
     assert project["release_status"] == "released"
 
 
@@ -57,12 +57,13 @@ def test_platform_pin_and_core_version_are_consistent() -> None:
     commit = platform["commit"]
     assert isinstance(commit, str) and FULL_SHA.fullmatch(commit)
     assert commit == platform_repo["version"]
-    assert project["version"] == compatibility["project_version"] == "0.1.0"
-    assert platform["version"] == project["platform_release"] == "0.5.0"
-    assert platform["version"] == compatibility["platform_release"]
+    assert project["version"] == compatibility["project_version"] == "0.2.0"
+    assert platform["version"] == "0.9.0"
+    assert "platform_release" not in project
+    assert "platform_release" not in compatibility
     compatibility_components = compatibility["components"]
     assert isinstance(compatibility_components, dict)
-    assert platform["contains"] == ["rcs_core_service@0.9.0"]
+    assert "contains" not in platform
     assert compatibility_components["rcs_core_service"] == ">=0.9.0,<1.0.0"
 
 

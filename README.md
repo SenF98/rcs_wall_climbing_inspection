@@ -52,10 +52,15 @@ ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 
 ## Core / Platform 版本升级
 
-当前交付组合为 Wall `0.1.0`、Platform `0.5.0`、Core `0.9.0`。升级 Core 时必须先在
-`rcs_platform` 完成测试、提交和 `platform/vX.Y.Z` tag，再同时更新本仓 release `.repos` 的
-完整 SHA、BOM 的 Platform/Core 映射和 compatibility 的 semver 范围。`test_version.py` 会阻止
-三份元数据漂移。交付 tag 使用 `wall/vX.Y.Z`，tag 发布后不移动。
+当前交付组合为 Wall `0.2.0`、统一 Platform/Core `0.9.0`。升级 Platform/Core 时必须先在
+`rcs_platform` 同步 `version.py`、`package.xml` 与 BOM，完成测试、提交并创建同版本
+`platform/vX.Y.Z` tag；再更新本仓 release `.repos` 的完整 SHA、BOM 的唯一 Platform 版本和
+compatibility 的 Core API semver 范围。`test_version.py` 会阻止三份元数据漂移。当前交付 tag
+为 `wall/v0.2.0`，发布后不移动。
+
+声明 SemVer、Git tag、BOM/`.repos` 的不可变 commit pin 和本地 `src/_deps` checkout 是四个
+不同视图。按 manifest 刷新依赖后，用 `git -C src/_deps/rcs_platform rev-parse HEAD` 确认实际
+checkout 等于 release pin。
 
 Core `0.9.0` 改变站点参数数据库 schema；从 Core `0.8.x` 及更早版本升级必须重新
 provision，不支持原地 migration。依赖验证始终从本仓 manifest 重建 `src/_deps`，不提交
