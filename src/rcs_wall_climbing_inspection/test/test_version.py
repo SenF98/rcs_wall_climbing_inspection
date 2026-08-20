@@ -58,12 +58,12 @@ def test_platform_pin_and_core_version_are_consistent() -> None:
     assert isinstance(commit, str) and FULL_SHA.fullmatch(commit)
     assert commit == platform_repo["version"]
     assert project["version"] == compatibility["project_version"] == "0.1.0"
-    assert platform["version"] == project["platform_release"] == "0.4.0"
+    assert platform["version"] == project["platform_release"] == "0.5.0"
     assert platform["version"] == compatibility["platform_release"]
     compatibility_components = compatibility["components"]
     assert isinstance(compatibility_components, dict)
-    assert platform["contains"] == ["rcs_core_service@0.8.0"]
-    assert compatibility_components["rcs_core_service"] == ">=0.8.0,<0.9.0"
+    assert platform["contains"] == ["rcs_core_service@0.9.0"]
+    assert compatibility_components["rcs_core_service"] == ">=0.9.0,<1.0.0"
 
 
 def test_project_api_version_matches_release_manifest() -> None:
@@ -73,17 +73,17 @@ def test_project_api_version_matches_release_manifest() -> None:
         WallClimbingApplication.metadata.api_version
         == PROJECT_API_VERSION
         == compatibility["project_api_version"]
-        == 2
+        == 3
     )
 
 
-def test_core_0_8_upgrade_requires_reprovision() -> None:
+def test_core_0_9_upgrade_requires_reprovision() -> None:
     compatibility = _load_yaml(RELEASE_ROOT / "compatibility.yaml")
     database = compatibility["database"]
     assert isinstance(database, dict)
 
     assert database == {
         "schema_migration": "unsupported",
-        "upgrade_from_core": "<0.8.0",
+        "upgrade_from_core": "<0.9.0",
         "required_action": "reprovision",
     }

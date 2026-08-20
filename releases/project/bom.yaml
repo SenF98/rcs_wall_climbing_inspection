@@ -4,13 +4,13 @@ project:
   version: 0.1.0
   release_status: released
   ros_distribution: humble
-  platform_release: 0.4.0
+  platform_release: 0.5.0
 components:
   rcs_platform:
-    version: 0.4.0
-    commit: 6f777c2b701cc091c9c4c9ac9c930761841a6268
+    version: 0.5.0
+    commit: 8935fbdbf3152fa1fd344e7b0732e1ea01832cb5
     contains:
-    - rcs_core_service@0.8.0
+    - rcs_core_service@0.9.0
   hit_nav_interfaces:
     version: 1.0.0
     commit: 90ee95fe0c302400117da528c3ebafb48239b0a9

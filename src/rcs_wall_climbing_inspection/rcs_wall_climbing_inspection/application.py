@@ -9,6 +9,7 @@ from typing import cast
 from fastapi import APIRouter
 from rclpy.node import Node
 
+from rcs_core_service.project import EnumDefinition
 from rcs_core_service.project import PROJECT_API_VERSION, ProjectMetadata, ProjectRuntime
 from rcs_wall_climbing_inspection.path_publisher import LatestPathPublisher
 from rcs_wall_climbing_inspection.planner_gateway import PlannerGateway
@@ -31,6 +32,9 @@ class WallClimbingApplication:
         self._gateway: PlannerGateway | None = None
         self._publisher: LatestPathPublisher | None = None
         self._service: CoveragePathService | None = None
+
+    def enum_definitions(self) -> tuple[EnumDefinition, ...]:
+        return ()
 
     def start(self, runtime: ProjectRuntime) -> None:
         create_wall_climbing_schema(runtime.database)

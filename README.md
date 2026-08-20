@@ -52,12 +52,12 @@ ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 
 ## Core / Platform 版本升级
 
-当前交付组合为 Wall `0.1.0`、Platform `0.4.0`、Core `0.8.0`。升级 Core 时必须先在
+当前交付组合为 Wall `0.1.0`、Platform `0.5.0`、Core `0.9.0`。升级 Core 时必须先在
 `rcs_platform` 完成测试、提交和 `platform/vX.Y.Z` tag，再同时更新本仓 release `.repos` 的
 完整 SHA、BOM 的 Platform/Core 映射和 compatibility 的 semver 范围。`test_version.py` 会阻止
 三份元数据漂移。交付 tag 使用 `wall/vX.Y.Z`，tag 发布后不移动。
 
-Core `0.8.0` 改变站点参数数据库 schema；从 Core `0.7.x` 及更早版本升级必须重新
+Core `0.9.0` 改变站点参数数据库 schema；从 Core `0.8.x` 及更早版本升级必须重新
 provision，不支持原地 migration。依赖验证始终从本仓 manifest 重建 `src/_deps`，不提交
 symlink，也不在 `_deps` 中修改 Core。
 

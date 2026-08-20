@@ -2,7 +2,7 @@ repositories:
   rcs_platform:
     type: git
     url: https://github.com/SenF98/rcs_platform.git
-    version: 6f777c2b701cc091c9c4c9ac9c930761841a6268
+    version: 8935fbdbf3152fa1fd344e7b0732e1ea01832cb5
   hit_nav_interfaces:
     type: git
     url: https://github.com/SenF98/hit_nav_interfaces.git
