@@ -16,3 +16,7 @@ database:
   schema_migration: unsupported
   upgrade_from_core: <0.9.0
   required_action: reprovision
+# Delivered alongside the ROS workspace but not pinned by any gitlink.
+external_components:
+  frontend:
+    status: pending-version-owner

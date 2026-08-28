@@ -11,18 +11,16 @@
 
 `rcs_wall_climbing_inspection` Git 仓库根目录就是 Wall workspace。不要再创建
 `~/wall_climbing_ws/src/rcs_wall_climbing_inspection` 外层 workspace，也不要从管理目录
-`~/code/rcs` 运行 colcon。依赖只导入本仓 `src/_deps/`，构建输出只写入本仓。
+`~/code/rcs` 运行 colcon。依赖以 submodule 落在本仓 `src/_deps/`，构建输出只写入本仓。
 
 ## 首次搭建
 
 ```bash
 mkdir -p ~/code/rcs
 cd ~/code/rcs
-git clone https://github.com/SenF98/rcs_wall_climbing_inspection.git
+git clone --recurse-submodules https://github.com/SenF98/rcs_wall_climbing_inspection.git
 cd rcs_wall_climbing_inspection
 
-mkdir -p src/_deps
-vcs import src/_deps < releases/project/rcs-wall-climbing-inspection.repos
 rosdep install --from-paths src --ignore-src -y
 colcon build --symlink-install --packages-up-to rcs_wall_climbing_inspection
 source install/setup.zsh
@@ -59,4 +57,4 @@ Wall、Rail 和 Platform 各自拥有独立的 `build/`、`install/`、`log/`。
 pyright --project pyrightconfig.json
 ```
 
-配置会解析本仓源码、release manifest 导入到 `src/_deps/` 的 Platform，以及本仓 `install/` 中生成的接口包。`src/_deps/rcs_platform` 是当前应用 release pin 的依赖快照；如果其中不存在某个 Core 符号（例如某些版本没有 `CoreRuntime`），这是版本/API 差异，不通过 IDE 配置伪造兼容导出。
+配置会解析本仓源码、submodule 锁定在 `src/_deps/` 的 Platform，以及本仓 `install/` 中生成的接口包。`src/_deps/rcs_platform` 是当前应用 release pin 的依赖快照；如果其中不存在某个 Core 符号（例如某些版本没有 `CoreRuntime`），这是版本/API 差异，不通过 IDE 配置伪造兼容导出。

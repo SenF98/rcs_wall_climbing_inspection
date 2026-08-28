@@ -1,5 +1,6 @@
 # pyright: basic
 import re
+import subprocess
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -20,51 +21,84 @@ def _load_yaml(path: Path) -> dict[str, object]:
     return document
 
 
-def test_project_package_and_bom_versions_match() -> None:
+def _package_version(package_xml: Path) -> str:
+    version = ElementTree.parse(package_xml).getroot().findtext("version")
+    assert version is not None
+    return version
+
+
+def _submodule_pins() -> dict[str, str]:
+    """Map submodule path -> checked-out SHA, recursively."""
+    output = subprocess.run(
+        ["git", "submodule", "status", "--recursive"],
+        cwd=REPOSITORY_ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        check=True,
+    ).stdout
+    pins: dict[str, str] = {}
+    for line in output.splitlines():
+        if not line.strip():
+            continue
+        fields = line.strip().split(maxsplit=2)
+        pins[fields[1]] = fields[0].lstrip("+-U")
+    return pins
+
+
+def test_project_package_and_declared_versions_match() -> None:
     package_xml = Path(__file__).parents[1] / "package.xml"
-    root = ElementTree.parse(package_xml).getroot()
-    bom = _load_yaml(RELEASE_ROOT / "bom.yaml")
-
-    project = bom["project"]
-    components = bom["components"]
-    assert isinstance(project, dict)
-    assert isinstance(components, dict)
-    component = components["rcs_wall_climbing_inspection"]
-    assert isinstance(component, dict)
-
-    assert root.findtext("version") == __version__ == component["version"] == "0.2.0"
-    assert WallClimbingApplication.metadata.version == __version__
-    assert project["version"] == "0.2.0"
-    assert project["release_status"] == "released"
-
-
-def test_platform_pin_and_core_version_are_consistent() -> None:
-    bom = _load_yaml(RELEASE_ROOT / "bom.yaml")
     compatibility = _load_yaml(RELEASE_ROOT / "compatibility.yaml")
-    repos = _load_yaml(RELEASE_ROOT / "rcs-wall-climbing-inspection.repos")
 
-    project = bom["project"]
-    components = bom["components"]
-    repositories = repos["repositories"]
-    assert isinstance(project, dict)
+    assert _package_version(package_xml) == __version__ == "0.2.0"
+    assert WallClimbingApplication.metadata.version == __version__
+    assert compatibility["project_version"] == "0.2.0"
+
+
+def test_platform_submodule_is_pinned_to_a_full_commit() -> None:
+    """The gitlink is the only Platform pin; no manifest duplicates it."""
+    pins = _submodule_pins()
+
+    platform_sha = pins.get("src/_deps/rcs_platform")
+    assert platform_sha is not None, (
+        "Platform submodule is not initialised; "
+        "run: git submodule update --init --recursive"
+    )
+    assert FULL_SHA.fullmatch(platform_sha)
+
+    # Interfaces arrive recursively through Platform, so they cannot drift
+    # away from the revisions Platform itself was built against.
+    for name in ("hit_nav_interfaces", "vcu_interfaces"):
+        nested = f"src/_deps/rcs_platform/src/{name}"
+        assert nested in pins, f"{name} missing; re-run recursive submodule update"
+        assert FULL_SHA.fullmatch(pins[nested])
+
+
+def test_core_version_satisfies_declared_compatibility_range() -> None:
+    compatibility = _load_yaml(RELEASE_ROOT / "compatibility.yaml")
+    components = compatibility["components"]
     assert isinstance(components, dict)
-    assert isinstance(repositories, dict)
-    platform = components["rcs_platform"]
-    platform_repo = repositories["rcs_platform"]
-    assert isinstance(platform, dict)
-    assert isinstance(platform_repo, dict)
 
-    commit = platform["commit"]
-    assert isinstance(commit, str) and FULL_SHA.fullmatch(commit)
-    assert commit == platform_repo["version"]
-    assert project["version"] == compatibility["project_version"] == "0.2.0"
-    assert platform["version"] == "0.9.0"
-    assert "platform_release" not in project
-    assert "platform_release" not in compatibility
-    compatibility_components = compatibility["components"]
-    assert isinstance(compatibility_components, dict)
-    assert "contains" not in platform
-    assert compatibility_components["rcs_core_service"] == ">=0.9.0,<1.0.0"
+    core_package = (
+        REPOSITORY_ROOT
+        / "src"
+        / "_deps"
+        / "rcs_platform"
+        / "src"
+        / "rcs_core_service"
+        / "package.xml"
+    )
+    assert core_package.is_file(), (
+        "Platform submodule is not checked out; "
+        "run: git submodule update --init --recursive"
+    )
+    core_version = _package_version(core_package)
+    lower, upper = str(components["rcs_core_service"]).split(",")
+    assert lower == ">=0.9.0" and upper == "<1.0.0"
+
+    major, minor, _ = (int(part) for part in core_version.split("."))
+    assert (major, minor) >= (0, 9) and major < 1, (
+        f"checked-out Core {core_version} is outside {components['rcs_core_service']}"
+    )
 
 
 def test_project_api_version_matches_release_manifest() -> None:

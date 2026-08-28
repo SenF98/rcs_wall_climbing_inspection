@@ -5,4 +5,6 @@ log/
 .ruff_cache/
 __pycache__/
 *.pyc
-src/_deps/
+
+.vscode/
+.idea/
