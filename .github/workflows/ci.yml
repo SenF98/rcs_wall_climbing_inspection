@@ -43,14 +43,17 @@ jobs:
           test -f src/_deps/rcs_platform/src/hit_nav_interfaces/package.xml
           test -f src/_deps/rcs_platform/src/vcu_interfaces/package.xml
 
+      # rosdep 负责 ROS 包(rclpy / 消息包 / 构建工具)。
+      # Python 运行时依赖走 pip + requirements-dev.txt: package.xml 里那些
+      # python3-* 在 Ubuntu 22.04 上跨了 breaking 大版本(apt pydantic 是 1.8,
+      # Core 用 v2 的 ConfigDict), rosdep 解决不了, 装上反而锁死错版本。
       - name: 安装依赖
         run: |
           apt-get install -y --no-install-recommends python3-pip
           rosdep update
-          rosdep install --from-paths src --ignore-src -y
-          # ruff 固定版本: 新版本会启用新规则, 不 pin 则 CI 会在某天凭空变红.
-          # 升级 ruff 是一次独立的、需要看 diff 的改动.
-          python3 -m pip install --no-cache-dir "ruff==0.15.12"
+          rosdep install --from-paths src --ignore-src -y \
+            --skip-keys "python3-fastapi python3-sqlalchemy python3-uvicorn python3-jsonschema python3-pytest-asyncio"
+          python3 -m pip install --no-cache-dir -r requirements-dev.txt
 
       - name: colcon build
         run: |

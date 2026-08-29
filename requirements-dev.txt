@@ -1,0 +1,25 @@
+# Wall 的 Python 运行时与测试依赖(含其 Platform submodule 里的 Core)。
+#
+# 为什么不靠 rosdep/apt: package.xml 里的 python3-* 在 Ubuntu 22.04 上版本过旧,
+# 且跨了 breaking 大版本 —— apt 的 pydantic 是 1.8.2 而代码用 v2 的 ConfigDict,
+# sqlalchemy 是 1.4 而代码用 2.0 API。ROS 的 apt 生态给不了这些版本。
+#
+# 版本与开发机实际安装的一致。升级依赖时同步改这里,让 CI 和本地始终装同一套。
+fastapi==0.136.1
+pydantic==2.13.4
+sqlalchemy==2.0.49
+uvicorn==0.46.0
+jsonschema==3.2.0
+
+# 测试
+#
+# 故意不装 pytest-timeout: setup.cfg 里的 timeout=15 在开发机上从未生效
+# (跑测试会报 "Unknown config option: timeout")。CI 装上它会让该超时首次生效,
+# 而 test_task_sequence_controller 全是 threading 用例, 2 vCPU runner 上很可能
+# 超时 —— 那是本地无法复现的失败。要启用超时应作为一次独立改动, 并同时在本地验证。
+pytest==8.4.2
+pytest-asyncio==0.26.0
+httpx==0.28.1
+
+# lint: 新版本会启用新规则, 不 pin 则 CI 会在某天凭空变红
+ruff==0.15.12
