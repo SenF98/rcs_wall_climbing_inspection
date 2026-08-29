@@ -1,0 +1,92 @@
+# 打 wall/vX.Y.Z tag 时构建 arm64 deb 并上传到 GitHub Release。
+#
+# 跑在 GitHub 原生 ARM64 runner 上, 不用 Docker + QEMU 交叉构建 —— 原生 runner
+# 直接产出 arm64 产物, 而且这里用的容器镜像和 ci.yml 完全一致, 打包和测试因此
+# 共享同一个环境定义, 少一处可能不一致的地方。
+#
+# 产物: rcs-wall-climbing-inspection_<version>_arm64.deb 及其 .sha256
+#
+# 私有 submodule 用 SUBMODULE_TOKEN (fine-grained PAT, 对
+# rcs_platform / hit_nav_interfaces / vcu_interfaces 有 Contents:Read)。
+# 它过期时表现为 checkout 失败, 不是代码问题。
+name: Build ARM64 deb
+
+on:
+  push:
+    tags:
+      - "wall/v*"
+
+permissions:
+  contents: write # 上传 deb 到 Release
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04-arm
+    container: ros:humble-ros-base-jammy
+    steps:
+      # 基础镜像不含 git; 缺 git 时 actions/checkout 会退化成 REST 下载, submodule 拿不到.
+      - name: 安装 git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git
+
+      - name: Checkout (含递归 submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          token: ${{ secrets.SUBMODULE_TOKEN }}
+
+      # 源码里的版本声明是权威; tag 只做核对。这一步先失败, 就不会产出一个
+      # 版本号与源码不符的包。
+      - name: 校验 tag 与源码声明版本一致
+        id: version
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          VERSION="$(./scripts/check-release-version.sh "${GITHUB_REF_NAME}")"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "打包版本: ${VERSION}"
+
+      - name: 校验打包配置
+        run: ./scripts/validate-package-config.sh
+
+      - name: 安装 ROS 依赖
+        run: |
+          apt-get install -y --no-install-recommends python3-pip
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y \
+            --skip-keys "$(grep -rhoE 'python3-[a-z0-9-]+' --include=package.xml src/ | sort -u | tr '\n' ' ')"
+
+      - name: colcon build
+        run: |
+          . /opt/ros/humble/setup.sh
+          colcon build --packages-up-to rcs_wall_climbing_inspection
+
+      - name: 打包 deb
+        run: |
+          . /opt/ros/humble/setup.sh
+          ./scripts/pack-deb.sh --version "${{ steps.version.outputs.version }}" --deb-arch arm64
+
+      - name: 校验 deb
+        run: |
+          ./scripts/verify-deb.sh \
+            "dist/rcs-wall-climbing-inspection_${{ steps.version.outputs.version }}_arm64.deb" \
+            "${{ steps.version.outputs.version }}" \
+            arm64
+
+      - name: 上传 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rcs-wall-climbing-inspection-arm64
+          path: |
+            dist/*.deb
+            dist/*.deb.sha256
+          retention-days: 14
+
+      - name: 上传到 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.deb
+            dist/*.deb.sha256
+          generate_release_notes: true

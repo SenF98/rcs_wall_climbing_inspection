@@ -1,6 +1,10 @@
 build/
 install/
 log/
+
+# deb 打包产物。发布产物应从 tag 触发的 workflow 上传到 GitHub Release,
+# 不进仓库: 二进制包会让仓库体积迅速膨胀, 且无法复现来源。
+dist/
 .pytest_cache/
 .ruff_cache/
 __pycache__/

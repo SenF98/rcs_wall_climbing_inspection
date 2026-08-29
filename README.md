@@ -94,3 +94,49 @@ pyright --project pyrightconfig.json
 ```
 
 配置会解析本仓源码、submodule 锁定在 `src/_deps/` 的 Platform，以及本仓 `install/` 中生成的接口包。`src/_deps/rcs_platform` 是当前应用 release pin 的依赖快照；如果其中不存在某个 Core 符号（例如某些版本没有 `CoreRuntime`），这是版本/API 差异，不通过 IDE 配置伪造兼容导出。
+
+## ARM64 deb 打包
+
+推送 `wall/vX.Y.Z` tag 会触发 `.github/workflows/build-deb-arm64.yml`，
+在 GitHub 原生 ARM64 runner 上构建 deb 并上传到对应的 GitHub Release。
+不用 Docker + QEMU 交叉构建：原生 runner 直接产出 arm64 产物，而且用的容器镜像
+与 `ci.yml` 一致，打包和测试共享同一个环境定义。
+
+源码里的版本声明是权威，tag 只做核对：
+
+```bash
+./scripts/check-release-version.sh wall/v0.2.0   # 打印 0.2.0 或非零退出
+```
+
+打包契约集中在 `packaging/package.env`，构建逻辑在 `scripts/`：
+
+| 脚本 | 职责 |
+| --- | --- |
+| `check-release-version.sh` | tag 与源码声明版本必须一致 |
+| `validate-package-config.sh` | 打包配置自身的完整性 |
+| `resolve-deb-deps.py` | ROS 依赖 → apt 名；**排除** `python3-*` |
+| `pack-deb.sh` | 从 `install/` 加离线 wheelhouse 打包 |
+| `verify-deb.sh` | 校验成品的元数据、文件布局和 wheelhouse |
+
+### 包是自包含的
+
+这个 deb 里带着本仓 `src/_deps/rcs_platform` submodule 里那份 Core（以及两个
+interfaces），装到 `/opt/rcs/wall`。它不依赖先装 `rcs-platform`，也不与之冲突：
+dpkg 的冲突判定只看文件路径，三个组件的前缀互不相同，实测文件零重叠。
+
+### 离线安装
+
+目标机器不联网，所以运行时 Python 依赖以预编译 arm64 wheel 打进包内
+(`/opt/rcs/wall/wheelhouse`)，`postinst` 用 `pip install --no-index` 从本地安装。
+`--only-binary=:all:` 让缺少预编译 wheel 变成构建期失败，而不是把需要编译的
+sdist 发到没有工具链的机器上。
+
+依赖来源是分开的：ROS 包走 apt (`Depends:`)，Python 包走 wheelhouse。
+`python3-*` 绝不进 `Depends:` —— apt 的版本跨了 breaking 大版本，
+`verify-deb.sh` 会拦下任何漏进去的 `python3-*`。
+
+```bash
+sudo apt install ./rcs-wall-climbing-inspection_0.2.0_arm64.deb
+source /opt/rcs/wall/setup.bash
+ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
+```
