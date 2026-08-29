@@ -43,17 +43,20 @@ jobs:
           test -f src/_deps/rcs_platform/src/hit_nav_interfaces/package.xml
           test -f src/_deps/rcs_platform/src/vcu_interfaces/package.xml
 
-      # rosdep 负责 ROS 包(rclpy / 消息包 / 构建工具)。
-      # Python 运行时依赖走 pip + requirements-dev.txt: package.xml 里那些
-      # python3-* 在 Ubuntu 22.04 上跨了 breaking 大版本(apt pydantic 是 1.8,
-      # Core 用 v2 的 ConfigDict), rosdep 解决不了, 装上反而锁死错版本。
-      - name: 安装依赖
+      # 职责分离: rosdep 只装 ROS 包(rclpy / 消息包 / 构建工具),
+      # 所有 Python 包由 pip 按 requirements-dev.txt 的 pin 版本安装。
+      # skip-keys 递归扫 src/ 下全部 package.xml(含 Platform submodule 里的 Core),
+      # 因为 python3-* 表达不了版本约束, 且 apt 版本跨了 breaking 大版本
+      # (pydantic 1.8 vs v2, sqlalchemy 1.4 vs 2.0)。
+      - name: 安装 ROS 依赖
         run: |
           apt-get install -y --no-install-recommends python3-pip
           rosdep update
           rosdep install --from-paths src --ignore-src -y \
-            --skip-keys "python3-fastapi python3-sqlalchemy python3-uvicorn python3-jsonschema python3-pytest-asyncio"
-          python3 -m pip install --no-cache-dir -r requirements-dev.txt
+            --skip-keys "$(grep -rhoE 'python3-[a-z0-9-]+' --include=package.xml src/ | sort -u | tr '\n' ' ')"
+
+      - name: 安装 Python 依赖
+        run: python3 -m pip install --no-cache-dir -r requirements-dev.txt
 
       - name: colcon build
         run: |
