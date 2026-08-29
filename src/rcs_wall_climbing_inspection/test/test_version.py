@@ -5,14 +5,15 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import yaml
-from rcs_core_service.project import PROJECT_API_VERSION
 
+from rcs_core_service.project import PROJECT_API_VERSION
 from rcs_wall_climbing_inspection.application import WallClimbingApplication
 from rcs_wall_climbing_inspection.version import __version__
 
 REPOSITORY_ROOT = Path(__file__).parents[3]
 RELEASE_ROOT = REPOSITORY_ROOT / "releases" / "project"
 FULL_SHA = re.compile(r"[0-9a-f]{40}")
+SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 
 
 def _load_yaml(path: Path) -> dict[str, object]:
@@ -46,12 +47,20 @@ def _submodule_pins() -> dict[str, str]:
 
 
 def test_project_package_and_declared_versions_match() -> None:
+    """The four declarations must agree on one version.
+
+    Deliberately no hard-coded literal here: they check each other, so a
+    release bump touches only the files that really declare the version. The
+    Git tag is matched against them by scripts/check-release-version.sh at
+    packaging time.
+    """
     package_xml = Path(__file__).parents[1] / "package.xml"
     compatibility = _load_yaml(RELEASE_ROOT / "compatibility.yaml")
 
-    assert _package_version(package_xml) == __version__ == "0.2.0"
+    assert _package_version(package_xml) == __version__
     assert WallClimbingApplication.metadata.version == __version__
-    assert compatibility["project_version"] == "0.2.0"
+    assert compatibility["project_version"] == __version__
+    assert SEMVER.fullmatch(__version__), f"{__version__!r} is not SemVer"
 
 
 def test_platform_submodule_is_pinned_to_a_full_commit() -> None:
