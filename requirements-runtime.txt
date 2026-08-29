@@ -26,11 +26,11 @@ jsonschema==3.2.0
 # cloud-init / netplan 都没有裸 yaml.load() 调用。
 PyYAML==6.0.2
 
-# 传递依赖, 但必须在这里 pin 死: jsonschema 3.2.0 声明的是无上界的
-# `Requires-Dist: setuptools`, 所以 pip 会拉最新版 (实测 84.0.0)。而
-# python3-colcon-core 要求 `python3-setuptools (<= 80)` —— 装完 deb 后
-# colcon 就用不了了。79.0.1 同时满足 jsonschema 和 colcon。
+# 不在这里列 setuptools。jsonschema 3.2.0 声明了无上界的
+# `Requires-Dist: setuptools`, 但目标机器和 CI 容器都已装有系统 setuptools,
+# pip 会报 "Requirement already satisfied" 并跳过它 —— 只要不显式列出。
 #
-# 这类"无上界的传递依赖"是离线包最隐蔽的破坏源: 直接依赖全 pin 死了, 但
-# 传递依赖仍在跟着 PyPI 漂。
-setuptools==79.0.1
+# 显式 pin 反而有害: 它强制升级系统 setuptools, 而
+# python3-colcon-core 要求 <= 80, 且新版 setuptools 的
+# canonicalize_version(strip_trailing_zero=...) 与容器里的 packaging 不兼容,
+# 会让 ament_cmake_python 的 egg 构建直接失败。已实测确认。
