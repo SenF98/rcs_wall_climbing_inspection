@@ -1,0 +1,59 @@
+# Wall CI: 按 gitlink 拉 Platform(递归带接口), 构建 Wall 并跑测试.
+#
+# 私有 submodule 通过 SUBMODULE_TOKEN 拉取: 传给 actions/checkout 的 token 会写入
+# http.https://github.com/.extraheader, 递归 submodule 自动复用, 不需要改 .gitmodules.
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    container: ros:humble-ros-base-jammy
+    steps:
+      # 基础镜像不含 git; 缺 git 时 actions/checkout 会退化成 REST 下载, submodule 拿不到.
+      - name: 安装 git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git
+
+      - name: Checkout (含递归 submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.SUBMODULE_TOKEN }}
+
+      - name: 校验两层 submodule 已按 gitlink 落位
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule status --recursive
+          test -f src/_deps/rcs_platform/src/rcs_core_service/package.xml
+          test -f src/_deps/rcs_platform/src/hit_nav_interfaces/package.xml
+          test -f src/_deps/rcs_platform/src/vcu_interfaces/package.xml
+
+      - name: 安装依赖
+        run: |
+          apt-get install -y --no-install-recommends python3-pip
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y
+          python3 -m pip install --no-cache-dir ruff
+
+      - name: colcon build
+        run: |
+          . /opt/ros/humble/setup.sh
+          colcon build --packages-up-to rcs_wall_climbing_inspection
+
+      - name: pytest
+        run: |
+          . install/setup.sh
+          python3 -m pytest src/rcs_wall_climbing_inspection/test -q
+
+      - name: ruff
+        run: ruff check src/rcs_wall_climbing_inspection
