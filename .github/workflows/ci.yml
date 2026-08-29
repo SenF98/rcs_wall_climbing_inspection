@@ -2,6 +2,11 @@
 #
 # 私有 submodule 通过 SUBMODULE_TOKEN 拉取: 传给 actions/checkout 的 token 会写入
 # http.https://github.com/.extraheader, 递归 submodule 自动复用, 不需要改 .gitmodules.
+#
+# SUBMODULE_TOKEN 是 fine-grained PAT (Contents: Read on rcs_platform /
+# hit_nav_interfaces / vcu_interfaces). PAT 强制过期, 到期后本仓 CI 会在
+# checkout 阶段报 "Input required and not supplied: token" 或 403 —— 那不是
+# 代码问题. 续期后需重设 platform / rail / wall / vcu_interfaces 四个仓的 secret.
 name: CI
 
 on:
@@ -43,7 +48,9 @@ jobs:
           apt-get install -y --no-install-recommends python3-pip
           rosdep update
           rosdep install --from-paths src --ignore-src -y
-          python3 -m pip install --no-cache-dir ruff
+          # ruff 固定版本: 新版本会启用新规则, 不 pin 则 CI 会在某天凭空变红.
+          # 升级 ruff 是一次独立的、需要看 diff 的改动.
+          python3 -m pip install --no-cache-dir "ruff==0.15.12"
 
       - name: colcon build
         run: |
