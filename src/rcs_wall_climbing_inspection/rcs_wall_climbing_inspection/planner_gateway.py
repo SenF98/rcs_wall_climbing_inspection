@@ -5,10 +5,10 @@ from __future__ import annotations
 import threading
 from typing import Any, NoReturn
 
-from rclpy.node import Node
-
 from hit_nav_interfaces.msg import PlannerConfig
 from hit_nav_interfaces.srv import ApplyPlannerConfig, GenerateCoveragePath
+from rclpy.node import Node
+
 from rcs_core_service.extensions.ros import (
     ROSServiceResult,
     ensure_service_success,
@@ -107,7 +107,7 @@ class PlannerGateway:
             )
         try:
             future = client.call_async(request)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - ROS client transport boundary
             _raise_service_error(
                 service=service,
                 code="dependency_failed",
@@ -126,7 +126,7 @@ class PlannerGateway:
             )
         try:
             return future.result()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - ROS future transport boundary
             _raise_service_error(
                 service=service,
                 code="dependency_failed",

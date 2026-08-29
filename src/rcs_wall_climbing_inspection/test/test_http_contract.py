@@ -5,8 +5,8 @@ from typing import cast
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from rcs_core_service.config.service import load_service_config
 from rcs_core_service.api.context import AppContext
+from rcs_core_service.config.service import load_service_config
 from rcs_core_service.extensions.database import DatabaseManager, create_core_schema
 from rcs_core_service.extensions.http import create_http_app
 from rcs_wall_climbing_inspection.application import WallClimbingApplication

@@ -9,8 +9,12 @@ from typing import cast
 from fastapi import APIRouter
 from rclpy.node import Node
 
-from rcs_core_service.project import EnumDefinition
-from rcs_core_service.project import PROJECT_API_VERSION, ProjectMetadata, ProjectRuntime
+from rcs_core_service.project import (
+    PROJECT_API_VERSION,
+    EnumDefinition,
+    ProjectMetadata,
+    ProjectRuntime,
+)
 from rcs_wall_climbing_inspection.path_publisher import LatestPathPublisher
 from rcs_wall_climbing_inspection.planner_gateway import PlannerGateway
 from rcs_wall_climbing_inspection.router import create_wall_climbing_router

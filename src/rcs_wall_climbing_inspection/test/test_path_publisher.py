@@ -95,7 +95,7 @@ def test_publish_converts_latest_path_to_standard_ros_message() -> None:
     assert message.header.stamp.sec == 1786365296
     assert message.header.stamp.nanosec == 123456000
     assert len(message.poses) == 1
-    pose: PoseStamped = list(message.poses)[0]
+    pose: PoseStamped = next(iter(message.poses))
     assert pose.header.frame_id == "wall"
     assert pose.header.stamp == message.header.stamp
     assert pose.pose.position.x == 1.0

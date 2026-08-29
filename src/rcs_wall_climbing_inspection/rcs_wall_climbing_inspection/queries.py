@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
+from datetime import datetime, timezone
 
 from rcs_core_service.extensions.database import DatabaseManager
 from rcs_wall_climbing_inspection.models import (

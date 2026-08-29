@@ -5,8 +5,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import yaml
-
 from rcs_core_service.project import PROJECT_API_VERSION
+
 from rcs_wall_climbing_inspection.application import WallClimbingApplication
 from rcs_wall_climbing_inspection.version import __version__
 

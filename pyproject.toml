@@ -1,0 +1,15 @@
+[tool.ruff]
+src = ["src/rcs_wall_climbing_inspection"]
+target-version = "py310"
+
+[tool.ruff.lint]
+extend-select = ["BLE001", "TRY004", "S110", "SIM117"]
+
+[tool.ruff.lint.isort]
+# rcs_core_service arrives through the src/_deps/rcs_platform submodule. It is
+# our own code, not a third-party dependency, so declare it explicitly rather
+# than adding the submodule path to `src` — the classification should not
+# depend on where the checkout happens to live.
+known-first-party = ["rcs_core_service"]
+# ROS packages that isort would otherwise treat as first-party.
+known-third-party = ["launch", "launch_ros"]
