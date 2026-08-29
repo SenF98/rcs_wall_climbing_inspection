@@ -7,13 +7,13 @@
 # anything is built rather than producing a mislabelled artifact.
 #
 # Usage: check-release-version.sh <tag>
-#   e.g. check-release-version.sh platform/v0.10.0
+#   e.g. check-release-version.sh v0.10.0
 #
 # Prints the bare version (0.10.0) on success so callers can capture it.
 set -euo pipefail
 
 TAG="${1:-${GITHUB_REF_NAME:-}}"
-TAG_PREFIX="wall/v"
+TAG_PREFIX="v"
 PACKAGE_XML="src/rcs_wall_climbing_inspection/package.xml"
 VERSION_PY="src/rcs_wall_climbing_inspection/rcs_wall_climbing_inspection/version.py"
 
@@ -34,7 +34,7 @@ case "$TAG" in
 esac
 
 # Strip the whole prefix, not just a leading "v": these tags contain a slash,
-# so ${TAG#v} would leave "platform/v0.10.0" untouched and every downstream
+# so ${TAG#v} would leave "v0.10.0" untouched and every downstream
 # artifact name would silently carry a slash.
 TAG_VERSION="${TAG#"$TAG_PREFIX"}"
 

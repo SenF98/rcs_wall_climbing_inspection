@@ -67,7 +67,7 @@ def test_platform_submodule_is_pinned_to_a_full_commit() -> None:
     """The gitlink is the only Platform pin; no manifest duplicates it."""
     pins = _submodule_pins()
 
-    platform_sha = pins.get("src/_deps/rcs_platform")
+    platform_sha = pins.get("src/rcs_platform")
     assert platform_sha is not None, (
         "Platform submodule is not initialised; "
         "run: git submodule update --init --recursive"
@@ -77,7 +77,7 @@ def test_platform_submodule_is_pinned_to_a_full_commit() -> None:
     # Interfaces arrive recursively through Platform, so they cannot drift
     # away from the revisions Platform itself was built against.
     for name in ("hit_nav_interfaces", "vcu_interfaces"):
-        nested = f"src/_deps/rcs_platform/src/{name}"
+        nested = f"src/rcs_platform/src/{name}"
         assert nested in pins, f"{name} missing; re-run recursive submodule update"
         assert FULL_SHA.fullmatch(pins[nested])
 
@@ -90,7 +90,6 @@ def test_core_version_satisfies_declared_compatibility_range() -> None:
     core_package = (
         REPOSITORY_ROOT
         / "src"
-        / "_deps"
         / "rcs_platform"
         / "src"
         / "rcs_core_service"

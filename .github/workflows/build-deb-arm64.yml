@@ -1,4 +1,4 @@
-# 打 wall/vX.Y.Z tag 时构建 arm64 deb 并上传到 GitHub Release。
+# 打 vX.Y.Z tag 时构建 arm64 deb 并上传到 GitHub Release。
 #
 # 跑在 GitHub 原生 ARM64 runner 上, 不用 Docker + QEMU 交叉构建 —— 原生 runner
 # 直接产出 arm64 产物, 而且这里用的容器镜像和 ci.yml 完全一致, 打包和测试因此
@@ -14,7 +14,7 @@ name: Build ARM64 deb
 on:
   push:
     tags:
-      - "wall/v*"
+      - "v*"
 
 permissions:
   contents: write # 上传 deb 到 Release
@@ -31,7 +31,7 @@ jobs:
           apt-get install -y --no-install-recommends git
 
       - name: Checkout (含递归 submodule)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           submodules: recursive
           fetch-depth: 0

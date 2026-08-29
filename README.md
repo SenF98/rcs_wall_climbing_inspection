@@ -4,7 +4,7 @@
 覆盖路径生成和最新成功路径存储，不在本仓实现规划算法或底盘控制。
 
 本仓库根目录就是 Wall 的独立 colcon workspace。应用源码保留在本仓 `src/`，Platform 以
-git submodule 锁定在 `src/_deps/rcs_platform`（接口仓随 Platform 递归带入），并独立生成
+git submodule 锁定在 `src/rcs_platform`（接口仓随 Platform 递归带入），并独立生成
 `build/`、`install/` 和 `log/`。Scheduler 不是本 ROS workspace 的构建依赖；交付若包含
 Scheduler，应在客户 BOM 中另行 pin 精确 commit 或 delivery tag。
 
@@ -53,25 +53,25 @@ ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 
 ## Core / Platform 版本升级
 
-当前交付组合为 Wall `0.2.0`、Platform/Core `0.10.0`。升级 Platform/Core 时必须先在
+当前交付组合为 Wall `0.2.1`、Platform/Core `0.10.1`。升级 Platform/Core 时必须先在
 `rcs_platform` 同步 `version.py` 与 `package.xml`，完成测试、提交并创建同版本
-`platform/vX.Y.Z` tag；再把本仓 submodule 更新到该发布 commit：
+`vX.Y.Z` tag；再把本仓 submodule 更新到该发布 commit：
 
 ```bash
-git -C src/_deps/rcs_platform fetch origin --tags
-git -C src/_deps/rcs_platform checkout platform/vX.Y.Z
+git -C src/rcs_platform fetch origin --tags
+git -C src/rcs_platform checkout vX.Y.Z
 git submodule update --init --recursive   # 同步 Platform 自己的接口 pin
-git add src/_deps/rcs_platform
+git add src/rcs_platform
 ```
 
 若 Core 的 API semver 范围变化，同步 compatibility；`test_version.py` 会校验实际 checkout
-的 Core 版本落在声明范围内。当前交付 tag 为 `wall/v0.2.0`，发布后不移动。
+的 Core 版本落在声明范围内。当前交付 tag 为 `v0.2.1`，发布后不移动。
 
 声明 SemVer、Git tag 和 gitlink 记录的不可变 commit pin 是三个不同视图。用
 `git submodule status --recursive` 查看当前 pin 及其对应 tag。
 
 Core `0.9.0` 改变站点参数数据库 schema；从 Core `0.8.x` 及更早版本升级必须重新
-provision，不支持原地 migration。不要在 `_deps` 中修改 Core——submodule 处于 detached
+provision，不支持原地 migration。不要在 `src/rcs_platform` 中修改 Core——submodule 处于 detached
 HEAD，就地提交不会进入任何分支。
 
 ## 验证
@@ -93,11 +93,11 @@ ruff check --no-cache rcs_wall_climbing_inspection test
 pyright --project pyrightconfig.json
 ```
 
-配置会解析本仓源码、submodule 锁定在 `src/_deps/` 的 Platform，以及本仓 `install/` 中生成的接口包。`src/_deps/rcs_platform` 是当前应用 release pin 的依赖快照；如果其中不存在某个 Core 符号（例如某些版本没有 `CoreRuntime`），这是版本/API 差异，不通过 IDE 配置伪造兼容导出。
+配置会解析本仓源码、submodule 锁定在 `src/` 的 Platform，以及本仓 `install/` 中生成的接口包。`src/rcs_platform` 是当前应用 release pin 的依赖快照；如果其中不存在某个 Core 符号（例如某些版本没有 `CoreRuntime`），这是版本/API 差异，不通过 IDE 配置伪造兼容导出。
 
 ## ARM64 deb 打包
 
-推送 `wall/vX.Y.Z` tag 会触发 `.github/workflows/build-deb-arm64.yml`，
+推送 `vX.Y.Z` tag 会触发 `.github/workflows/build-deb-arm64.yml`，
 在 GitHub 原生 ARM64 runner 上构建 deb 并上传到对应的 GitHub Release。
 不用 Docker + QEMU 交叉构建：原生 runner 直接产出 arm64 产物，而且用的容器镜像
 与 `ci.yml` 一致，打包和测试共享同一个环境定义。
@@ -105,7 +105,7 @@ pyright --project pyrightconfig.json
 源码里的版本声明是权威，tag 只做核对：
 
 ```bash
-./scripts/check-release-version.sh wall/v0.2.0   # 打印 0.2.0 或非零退出
+./scripts/check-release-version.sh v0.2.1   # 打印 0.2.1 或非零退出
 ```
 
 打包契约集中在 `packaging/package.env`，构建逻辑在 `scripts/`：
@@ -120,7 +120,7 @@ pyright --project pyrightconfig.json
 
 ### 包是自包含的
 
-这个 deb 里带着本仓 `src/_deps/rcs_platform` submodule 里那份 Core（以及两个
+这个 deb 里带着本仓 `src/rcs_platform` submodule 里那份 Core（以及两个
 interfaces），装到 `/opt/rcs/wall`。它不依赖先装 `rcs-platform`，也不与之冲突：
 dpkg 的冲突判定只看文件路径，三个组件的前缀互不相同，实测文件零重叠。
 
@@ -136,7 +136,7 @@ sdist 发到没有工具链的机器上。
 `verify-deb.sh` 会拦下任何漏进去的 `python3-*`。
 
 ```bash
-sudo apt install ./rcs-wall-climbing-inspection_0.2.0_arm64.deb
+sudo apt install ./rcs-wall-climbing-inspection_0.2.1_arm64.deb
 source /opt/rcs/wall/setup.bash
 ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 ```

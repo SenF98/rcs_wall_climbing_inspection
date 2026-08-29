@@ -24,7 +24,7 @@ done
     echo "[err] PRIMARY_ROS_PACKAGE is not in COLCON_PACKAGES" >&2; exit 1; }
 
 # Every colcon package must exist somewhere under src/, including the ones that
-# arrive through a submodule (src/_deps/rcs_platform/src/...). Searching rather
+# arrive through a submodule (src/rcs_platform/src/...). Searching rather
 # than assuming a fixed depth keeps this working for both the standalone
 # Platform layout and the application layout.
 for package in $COLCON_PACKAGES; do

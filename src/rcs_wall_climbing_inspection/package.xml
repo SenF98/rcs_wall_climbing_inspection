@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>rcs_wall_climbing_inspection</name>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
   <description>Wall-climbing coverage-path project application for RCS.</description>
   <maintainer email="hitrobot@hitrobot.com">HIT Robot</maintainer>
   <license>Apache-2.0</license>

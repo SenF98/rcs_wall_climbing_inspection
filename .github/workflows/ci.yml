@@ -30,7 +30,7 @@ jobs:
           apt-get install -y --no-install-recommends git
 
       - name: Checkout (含递归 submodule)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           submodules: recursive
           token: ${{ secrets.SUBMODULE_TOKEN }}
@@ -39,9 +39,9 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git submodule status --recursive
-          test -f src/_deps/rcs_platform/src/rcs_core_service/package.xml
-          test -f src/_deps/rcs_platform/src/hit_nav_interfaces/package.xml
-          test -f src/_deps/rcs_platform/src/vcu_interfaces/package.xml
+          test -f src/rcs_platform/src/rcs_core_service/package.xml
+          test -f src/rcs_platform/src/hit_nav_interfaces/package.xml
+          test -f src/rcs_platform/src/vcu_interfaces/package.xml
 
       # 职责分离: rosdep 只装 ROS 包(rclpy / 消息包 / 构建工具),
       # 所有 Python 包由 pip 按 requirements-dev.txt 的 pin 版本安装。

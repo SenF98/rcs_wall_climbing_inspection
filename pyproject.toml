@@ -6,7 +6,7 @@ target-version = "py310"
 extend-select = ["BLE001", "TRY004", "S110", "SIM117"]
 
 [tool.ruff.lint.isort]
-# rcs_core_service arrives through the src/_deps/rcs_platform submodule. It is
+# rcs_core_service arrives through the src/rcs_platform submodule. It is
 # our own code, not a third-party dependency, so declare it explicitly rather
 # than adding the submodule path to `src` — the classification should not
 # depend on where the checkout happens to live.
