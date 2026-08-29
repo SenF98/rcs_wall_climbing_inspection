@@ -1,0 +1,27 @@
+# Wall 的运行时 Python 依赖(含其 Platform submodule 里的 Core) —— 部署到机器人上必须装的那一份。
+#
+# 这个文件是唯一来源, requirements-dev.txt 用 -r 引用它再加测试/lint 工具。
+# 拆开是因为 deb 包只需要运行时依赖: 目标机器上不该出现 pytest 和 ruff。
+#
+# 不用 apt/rosdep 装 Python 包: package.xml 的 python3-* 只能表达"需要这个包",
+# 表达不了版本约束, 解析出的 Ubuntu 22.04 apt 版本还跨了 breaking 大版本
+# (apt pydantic 1.8.2 vs 代码用的 v2 ConfigDict; apt sqlalchemy 1.4 vs 2.0 API)。
+#
+# 打包时这些包会被 pip download 成 arm64 wheel 塞进 deb (wheelhouse), 目标机器
+# 离线安装。已验证六个包在 aarch64/cp310 下全部有预编译 wheel, 需要编译的传递
+# 依赖 (pydantic-core 的 Rust, greenlet 和 pyrsistent 的 C) 也都有
+# manylinux_2_17_aarch64 wheel —— Ubuntu 22.04 的 glibc 2.35 满足要求, 所以
+# 目标机器不需要编译工具链。
+fastapi==0.136.1
+pydantic==2.13.4
+sqlalchemy==2.0.49
+uvicorn==0.46.0
+jsonschema==3.2.0
+# 开发机是 apt 的 5.4.1, 但它在新 Cython 下 pip 装不上。代码只用 safe_load/
+# safe_dump, 这两个 API 在 5 和 6 之间没有变化, 已验证 6.0.2 行为一致。
+#
+# 目标机器上这个版本会盖住 apt 的 python3-yaml 5.4.1 (pip 的 dist-packages 在
+# sys.path 里排在 apt 之前)。已扫描确认安全: PyYAML 6 唯一的破坏性变更是
+# yaml.load() 不再允许省略 Loader 参数, 而 /opt/ros/humble 全部 Python 代码和
+# cloud-init / netplan 都没有裸 yaml.load() 调用。
+PyYAML==6.0.2

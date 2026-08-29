@@ -1,22 +1,14 @@
-# Wall 的 Python 依赖(含其 Platform submodule 里的 Core) —— pip 是唯一来源, 版本全部 pin 死。
+# Wall 的开发/CI Python 依赖 —— pip 是唯一来源, 版本全部 pin 死。
 #
-# 不用 apt/rosdep 装 Python 包: package.xml 的 python3-* 只能表达"需要这个包",
-# 表达不了版本约束, 解析出的 Ubuntu 22.04 apt 版本还跨了 breaking 大版本
-# (apt pydantic 1.8.2 vs 代码用的 v2 ConfigDict; apt sqlalchemy 1.4 vs 2.0 API)。
-# rosdep 只负责 ROS 包(rclpy / 消息包 / 构建工具), Python 依赖一律由本文件决定,
-# 这样 CI 和开发机装的是同一套。
+# 运行时依赖不在这里重复, 而是引用 requirements-runtime.txt。那个文件是运行时的
+# 唯一来源, deb 打包也读它, 所以两处不可能写出不同的版本。
+#
+# rosdep 只负责 ROS 包(rclpy / 消息包 / 构建工具), Python 依赖一律由这两个文件
+# 决定, 这样 CI、开发机和目标机器装的是同一套。
 #
 # 版本与开发机实际安装的一致。升级依赖时改这里, 并在本地同步验证。
 
-# 运行时
-fastapi==0.136.1
-pydantic==2.13.4
-sqlalchemy==2.0.49
-uvicorn==0.46.0
-jsonschema==3.2.0
-# 开发机是 apt 的 5.4.1, 但它在新 Cython 下 pip 装不上。代码只用 safe_load/
-# safe_dump, 这两个 API 在 5 和 6 之间没有变化, 已验证 6.0.2 行为一致。
-PyYAML==6.0.2
+-r requirements-runtime.txt
 
 # 测试
 #
