@@ -39,3 +39,14 @@ class LatestCoveragePath(BaseModel):
     pose_count: int
     poses: list[PathPose]
     generated_at: str
+
+
+class InitialPoseInput(BaseModel):
+    """Map-frame pose handed to the localization stack for relocalization."""
+
+    model_config = ConfigDict(allow_inf_nan=False)
+
+    x: float
+    y: float
+    theta: float
+    frame_id: str = "map"

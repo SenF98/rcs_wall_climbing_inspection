@@ -11,6 +11,7 @@ contracts:
   apply_config_service: /applyPlannerConfig_srv
   generate_path_service: /generateCoveragePath_srv
   latest_path_topic: /wall_climbing/coverage_path/latest
+  initial_pose_topic: /initialpose
   database_schema: single-deployment
 database:
   schema_migration: unsupported

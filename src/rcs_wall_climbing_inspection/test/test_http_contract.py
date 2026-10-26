@@ -10,6 +10,7 @@ from rcs_core_service.config.service import load_service_config
 from rcs_core_service.extensions.database import DatabaseManager, create_core_schema
 from rcs_core_service.extensions.http import create_http_app
 from rcs_wall_climbing_inspection.application import WallClimbingApplication
+from rcs_wall_climbing_inspection.localization import LocalizationService
 from rcs_wall_climbing_inspection.models import GeneratedCoveragePath, PathPose
 from rcs_wall_climbing_inspection.router import create_wall_climbing_router
 from rcs_wall_climbing_inspection.schema import create_wall_climbing_schema
@@ -41,6 +42,11 @@ class FakePublisher:
         pass
 
 
+class FakeInitialPosePublisher:
+    def publish(self, _pose) -> None:
+        pass
+
+
 def _app(tmp_path: Path):
     config_path = tmp_path / "core.yaml"
     config_path.write_text(
@@ -68,7 +74,9 @@ def _app(tmp_path: Path):
         cast(AppContext, object()),
         config.http.cors_origins,
         project_metadata=WallClimbingApplication.metadata,
-        project_routers=(create_wall_climbing_router(service),),
+        project_routers=(
+            create_wall_climbing_router(service, LocalizationService(FakeInitialPosePublisher())),
+        ),
     )
     return app, database
 

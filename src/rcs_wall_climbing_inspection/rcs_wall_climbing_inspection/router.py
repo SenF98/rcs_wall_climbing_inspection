@@ -5,11 +5,19 @@
 from fastapi import APIRouter
 
 from rcs_core_service.extensions.http import ResponseModel, success
-from rcs_wall_climbing_inspection.models import LatestCoveragePath, PlannerConfigInput
+from rcs_wall_climbing_inspection.localization import LocalizationService
+from rcs_wall_climbing_inspection.models import (
+    InitialPoseInput,
+    LatestCoveragePath,
+    PlannerConfigInput,
+)
 from rcs_wall_climbing_inspection.service import CoveragePathService
 
 
-def create_wall_climbing_router(service: CoveragePathService) -> APIRouter:
+def create_wall_climbing_router(
+    service: CoveragePathService,
+    localization: LocalizationService,
+) -> APIRouter:
     router = APIRouter(prefix="/wall-climbing", tags=["wall-climbing"])
 
     @router.post(
@@ -30,5 +38,15 @@ def create_wall_climbing_router(service: CoveragePathService) -> APIRouter:
         if latest is None:
             return success(None, message="coverage path has not been generated")
         return success(latest)
+
+    @router.post(
+        "/localization/initial-pose",
+        response_model=ResponseModel[InitialPoseInput],
+    )
+    def publish_initial_pose(request: InitialPoseInput) -> ResponseModel[InitialPoseInput]:
+        return success(
+            localization.relocalize(request),
+            message="initial pose published",
+        )
 
     return router

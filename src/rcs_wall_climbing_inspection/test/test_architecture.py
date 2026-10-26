@@ -11,6 +11,7 @@ PUBLIC_CORE_MODULES = {
 }
 ROS_BOUNDARY_FILES = {
     PACKAGE_ROOT / "application.py",
+    PACKAGE_ROOT / "initial_pose_publisher.py",
     PACKAGE_ROOT / "path_publisher.py",
     PACKAGE_ROOT / "planner_gateway.py",
 }
