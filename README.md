@@ -53,7 +53,7 @@ ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 
 ## Core / Platform 版本升级
 
-当前交付组合为 Wall `0.2.1`、Platform/Core `0.10.1`。升级 Platform/Core 时必须先在
+当前交付组合为 Wall `0.3.0`、Platform/Core `0.10.1`。升级 Platform/Core 时必须先在
 `rcs_platform` 同步 `version.py` 与 `package.xml`，完成测试、提交并创建同版本
 `vX.Y.Z` tag；再把本仓 submodule 更新到该发布 commit：
 
@@ -65,7 +65,7 @@ git add src/rcs_platform
 ```
 
 若 Core 的 API semver 范围变化，同步 compatibility；`test_version.py` 会校验实际 checkout
-的 Core 版本落在声明范围内。当前交付 tag 为 `v0.2.1`，发布后不移动。
+的 Core 版本落在声明范围内。当前交付 tag 为 `v0.3.0`，发布后不移动。
 
 声明 SemVer、Git tag 和 gitlink 记录的不可变 commit pin 是三个不同视图。用
 `git submodule status --recursive` 查看当前 pin 及其对应 tag。
@@ -105,7 +105,7 @@ pyright --project pyrightconfig.json
 源码里的版本声明是权威，tag 只做核对：
 
 ```bash
-./scripts/check-release-version.sh v0.2.1   # 打印 0.2.1 或非零退出
+./scripts/check-release-version.sh v0.3.0   # 打印 0.3.0 或非零退出
 ```
 
 打包契约集中在 `packaging/package.env`，构建逻辑在 `scripts/`：
@@ -136,7 +136,7 @@ sdist 发到没有工具链的机器上。
 `verify-deb.sh` 会拦下任何漏进去的 `python3-*`。
 
 ```bash
-sudo apt install ./rcs-wall-climbing-inspection_0.2.1_arm64.deb
+sudo apt install ./rcs-wall-climbing-inspection_0.3.0_arm64.deb
 source /opt/rcs/wall/setup.bash
 ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 ```
