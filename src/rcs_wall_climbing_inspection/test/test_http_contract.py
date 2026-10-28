@@ -11,7 +11,11 @@ from rcs_core_service.extensions.database import DatabaseManager, create_core_sc
 from rcs_core_service.extensions.http import create_http_app
 from rcs_wall_climbing_inspection.application import WallClimbingApplication
 from rcs_wall_climbing_inspection.localization import LocalizationService
-from rcs_wall_climbing_inspection.models import GeneratedCoveragePath, PathPose
+from rcs_wall_climbing_inspection.models import (
+    GeneratedCoveragePath,
+    InitialPoseInput,
+    PathPose,
+)
 from rcs_wall_climbing_inspection.router import create_wall_climbing_router
 from rcs_wall_climbing_inspection.schema import create_wall_climbing_schema
 from rcs_wall_climbing_inspection.service import CoveragePathService
@@ -43,8 +47,8 @@ class FakePublisher:
 
 
 class FakeInitialPosePublisher:
-    def publish(self, _pose) -> None:
-        pass
+    def publish(self, pose: InitialPoseInput) -> None:
+        del pose
 
 
 def _app(tmp_path: Path):

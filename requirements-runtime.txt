@@ -25,6 +25,10 @@ jsonschema==3.2.0
 # yaml.load() 不再允许省略 Loader 参数, 而 /opt/ros/humble 全部 Python 代码和
 # cloud-init / netplan 都没有裸 yaml.load() 调用。
 PyYAML==6.0.2
+# Core map conversion imports numpy at startup; include it for offline installs.
+numpy==1.26.4
+# Read legacy PCD files written with LZ4 by Platform <=0.18.0.
+lz4==4.4.4
 
 # 不在这里列 setuptools。jsonschema 3.2.0 声明了无上界的
 # `Requires-Dist: setuptools`, 但目标机器和 CI 容器都已装有系统 setuptools,

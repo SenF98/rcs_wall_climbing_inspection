@@ -15,6 +15,7 @@ setup(
     install_requires=[
         "setuptools",
         "fastapi>=0.115,<1",
+        "jsonschema>=3.2,<4",
         "pydantic>=2,<3",
         "PyYAML",
         "SQLAlchemy>=2.0,<3",

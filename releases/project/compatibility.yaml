@@ -1,21 +1,25 @@
 schema_version: 1
-project_version: 0.3.0
+project_version: 0.4.0
 ros_distribution: humble
-project_api_version: 3
+project_api_version: 5
 components:
-  rcs_core_service: '>=0.9.0,<1.0.0'
+  rcs_core_service: '>=0.18.1,<0.19.0'
   hit_nav_interfaces: '>=1.0.0,<2.0.0'
-  vcu_interfaces: '>=1.0.0,<2.0.0'
+  vcu_interfaces: '>=2.0.0,<3.0.0'
+  slam_center_msgs: '>=2.0.9001,<3.0.0'
 contracts:
   http_prefix: /rcs/api/v1/wall-climbing
   apply_config_service: /applyPlannerConfig_srv
   generate_path_service: /generateCoveragePath_srv
   latest_path_topic: /wall_climbing/coverage_path/latest
   initial_pose_topic: /initialpose
+  operation_catalog_topic: /common/opcode_schema_json
+  operation_catalog_path_env: WALL_OPERATION_CATALOG_PATH
+  operation_catalog_owner: deployment
   database_schema: single-deployment
 database:
   schema_migration: unsupported
-  upgrade_from_core: <0.9.0
+  upgrade_from_core: <0.11.1
   required_action: reprovision
 # Delivered alongside the ROS workspace but not pinned by any gitlink.
 external_components:

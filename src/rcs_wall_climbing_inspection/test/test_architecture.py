@@ -8,12 +8,14 @@ PUBLIC_CORE_MODULES = {
     "rcs_core_service.extensions.database",
     "rcs_core_service.extensions.http",
     "rcs_core_service.extensions.ros",
+    "rcs_core_service.extensions.parameter_references",
 }
 ROS_BOUNDARY_FILES = {
     PACKAGE_ROOT / "application.py",
     PACKAGE_ROOT / "initial_pose_publisher.py",
     PACKAGE_ROOT / "path_publisher.py",
     PACKAGE_ROOT / "planner_gateway.py",
+    PACKAGE_ROOT / "operation_catalog.py",
 }
 
 
@@ -43,7 +45,7 @@ def test_ros_imports_stay_in_adapter_boundary() -> None:
                 continue
             module = _imported_module(node)
             if module and module.startswith(
-                ("rclpy", "hit_nav_interfaces", "nav_msgs", "geometry_msgs")
+                ("rclpy", "hit_nav_interfaces", "nav_msgs", "geometry_msgs", "std_msgs")
             ):
                 violations.append(f"{path.name}:{node.lineno}:{module}")
     assert violations == []

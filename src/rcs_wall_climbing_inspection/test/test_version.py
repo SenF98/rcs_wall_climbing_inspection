@@ -5,6 +5,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import yaml
+from packaging.specifiers import SpecifierSet
 
 from rcs_core_service.project import PROJECT_API_VERSION
 from rcs_wall_climbing_inspection.application import WallClimbingApplication
@@ -100,13 +101,16 @@ def test_core_version_satisfies_declared_compatibility_range() -> None:
         "run: git submodule update --init --recursive"
     )
     core_version = _package_version(core_package)
-    lower, upper = str(components["rcs_core_service"]).split(",")
-    assert lower == ">=0.9.0" and upper == "<1.0.0"
-
-    major, minor, _ = (int(part) for part in core_version.split("."))
-    assert (major, minor) >= (0, 9) and major < 1, (
+    assert core_version in SpecifierSet(str(components["rcs_core_service"])), (
         f"checked-out Core {core_version} is outside {components['rcs_core_service']}"
     )
+
+    for name in ("hit_nav_interfaces", "vcu_interfaces", "slam_center_msgs"):
+        package_xml = REPOSITORY_ROOT / "src" / "rcs_platform" / "src" / name / "package.xml"
+        actual = _package_version(package_xml)
+        assert actual in SpecifierSet(str(components[name])), (
+            f"{name} {actual} is outside {components[name]}"
+        )
 
 
 def test_project_api_version_matches_release_manifest() -> None:
@@ -116,17 +120,26 @@ def test_project_api_version_matches_release_manifest() -> None:
         WallClimbingApplication.metadata.api_version
         == PROJECT_API_VERSION
         == compatibility["project_api_version"]
-        == 3
+        == 5
     )
 
 
-def test_core_0_9_upgrade_requires_reprovision() -> None:
+def test_upgrade_from_pre_topic_catalog_core_requires_reprovision() -> None:
     compatibility = _load_yaml(RELEASE_ROOT / "compatibility.yaml")
     database = compatibility["database"]
     assert isinstance(database, dict)
 
     assert database == {
         "schema_migration": "unsupported",
-        "upgrade_from_core": "<0.9.0",
+        "upgrade_from_core": "<0.11.1",
         "required_action": "reprovision",
     }
+
+
+def test_operation_catalog_is_owned_by_deployment() -> None:
+    compatibility = _load_yaml(RELEASE_ROOT / "compatibility.yaml")
+    contracts = compatibility["contracts"]
+    assert isinstance(contracts, dict)
+    assert contracts["operation_catalog_topic"] == "/common/opcode_schema_json"
+    assert contracts["operation_catalog_path_env"] == "WALL_OPERATION_CATALOG_PATH"
+    assert contracts["operation_catalog_owner"] == "deployment"

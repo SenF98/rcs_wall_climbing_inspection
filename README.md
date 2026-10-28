@@ -53,7 +53,17 @@ ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 
 ## Core / Platform 版本升级
 
-当前交付组合为 Wall `0.3.0`、Platform/Core `0.10.1`。升级 Platform/Core 时必须先在
+当前源码组合为 Wall `0.4.0`、Platform/Core `0.18.1`，Project API `5`、Core schema `9`、
+VCU interfaces `2.0.0`。本次是破坏性依赖升级，不能直接复用旧数据库或旧 VCU。
+部署前必须按 [升级步骤](docs/platform-upgrade-0.18.1.md) 备份、导出真实操作码，
+确认 VCU 2.0 联调通过并重新 provision 数据库。源码版本更新不代表已创建发布 tag。
+
+操作码不再由 Core 数据库管理。部署可以设置 `WALL_OPERATION_CATALOG_PATH` 指向确认过的
+完整 JSON 目录，由 Wall 以 transient-local 方式发布到 `/common/opcode_schema_json`；
+未设置时由外部节点发布，收到目录前 Core 操作码相关接口返回 503。不要同时启动两个
+发布不同目录的节点。本仓不内置猜测的旧码或轨道巡检目录。
+
+升级 Platform/Core 时必须先在
 `rcs_platform` 同步 `version.py` 与 `package.xml`，完成测试、提交并创建同版本
 `vX.Y.Z` tag；再把本仓 submodule 更新到该发布 commit：
 
@@ -65,13 +75,13 @@ git add src/rcs_platform
 ```
 
 若 Core 的 API semver 范围变化，同步 compatibility；`test_version.py` 会校验实际 checkout
-的 Core 版本落在声明范围内。当前交付 tag 为 `v0.3.0`，发布后不移动。
+的 Core 版本落在声明范围内。已有交付 tag（如 `v0.3.0`）发布后不移动。
 
 声明 SemVer、Git tag 和 gitlink 记录的不可变 commit pin 是三个不同视图。用
 `git submodule status --recursive` 查看当前 pin 及其对应 tag。
 
-Core `0.9.0` 改变站点参数数据库 schema；从 Core `0.8.x` 及更早版本升级必须重新
-provision，不支持原地 migration。不要在 `src/rcs_platform` 中修改 Core——submodule 处于 detached
+Core `0.10.1` 的 schema 4 到本版 schema 9 没有受支持的原地迁移路径，必须重新
+provision，不能仅修改版本号绕过检查。不要在 `src/rcs_platform` 中修改 Core——submodule 处于 detached
 HEAD，就地提交不会进入任何分支。
 
 ## 验证
@@ -105,7 +115,7 @@ pyright --project pyrightconfig.json
 源码里的版本声明是权威，tag 只做核对：
 
 ```bash
-./scripts/check-release-version.sh v0.3.0   # 打印 0.3.0 或非零退出
+./scripts/check-release-version.sh v0.4.0   # 打印 0.4.0 或非零退出
 ```
 
 打包契约集中在 `packaging/package.env`，构建逻辑在 `scripts/`：
@@ -120,8 +130,8 @@ pyright --project pyrightconfig.json
 
 ### 包是自包含的
 
-这个 deb 里带着本仓 `src/rcs_platform` submodule 里那份 Core（以及两个
-interfaces），装到 `/opt/rcs/wall`。它不依赖先装 `rcs-platform`，也不与之冲突：
+这个 deb 里带着本仓 `src/rcs_platform` submodule 里那份 Core、两个接口子模块及
+`slam_center_msgs`，装到 `/opt/rcs/wall`。它不依赖先装 `rcs-platform`，也不与之冲突：
 dpkg 的冲突判定只看文件路径，三个组件的前缀互不相同，实测文件零重叠。
 
 ### 离线安装
@@ -136,7 +146,7 @@ sdist 发到没有工具链的机器上。
 `verify-deb.sh` 会拦下任何漏进去的 `python3-*`。
 
 ```bash
-sudo apt install ./rcs-wall-climbing-inspection_0.3.0_arm64.deb
+sudo apt install ./rcs-wall-climbing-inspection_0.4.0_arm64.deb
 source /opt/rcs/wall/setup.bash
 ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 ```

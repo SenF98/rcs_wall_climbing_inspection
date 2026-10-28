@@ -16,6 +16,8 @@
     "/home/vscode/.local/lib/python3.10/site-packages",
     "/usr/lib/python3/dist-packages",
     "../../install/hit_nav_interfaces/local/lib/python3.10/dist-packages",
+    "../../install/slam_center_msgs/local/lib/python3.10/dist-packages",
+    "../../install/vcu_interfaces/local/lib/python3.10/dist-packages",
     "/opt/ros/humble/lib/python3.10/site-packages",
     "/opt/ros/humble/local/lib/python3.10/dist-packages"
   ],

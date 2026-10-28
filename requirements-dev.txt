@@ -19,6 +19,7 @@
 pytest==8.4.2
 pytest-asyncio==0.26.0
 httpx==0.28.1
+packaging==24.2
 
 # lint: 新版本会启用新规则, 不 pin 则 CI 会在某天凭空变红
 ruff==0.16.5

@@ -42,6 +42,7 @@ jobs:
           test -f src/rcs_platform/src/rcs_core_service/package.xml
           test -f src/rcs_platform/src/hit_nav_interfaces/package.xml
           test -f src/rcs_platform/src/vcu_interfaces/package.xml
+          test -f src/rcs_platform/src/slam_center_msgs/package.xml
 
       # 职责分离: rosdep 只装 ROS 包(rclpy / 消息包 / 构建工具),
       # 所有 Python 包由 pip 按 requirements-dev.txt 的 pin 版本安装。

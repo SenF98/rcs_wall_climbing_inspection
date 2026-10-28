@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from rcs_core_service.errors import DependencyError
 from rcs_core_service.extensions.database import DatabaseManager
+from rcs_core_service.extensions.ros import DependencyError
 from rcs_wall_climbing_inspection.models import (
     GeneratedCoveragePath,
     PathPose,

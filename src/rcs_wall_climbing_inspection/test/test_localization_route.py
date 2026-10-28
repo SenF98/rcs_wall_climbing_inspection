@@ -9,6 +9,7 @@ the router and a fake publisher.
 from typing import cast
 
 import pytest
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from rcs_core_service.api.context import AppContext
@@ -39,7 +40,7 @@ class UnusedCoveragePathService:
         raise AssertionError("coverage path routes are not part of this contract")
 
 
-def _app() -> tuple[object, FakeInitialPosePublisher]:
+def _app() -> tuple[FastAPI, FakeInitialPosePublisher]:
     publisher = FakeInitialPosePublisher()
     router = create_wall_climbing_router(
         cast(object, UnusedCoveragePathService()),  # type: ignore[arg-type]

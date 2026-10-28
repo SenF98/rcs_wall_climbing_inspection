@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>rcs_wall_climbing_inspection</name>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
   <description>Wall-climbing coverage-path project application for RCS.</description>
   <maintainer email="hitrobot@hitrobot.com">HIT Robot</maintainer>
   <license>Apache-2.0</license>
@@ -12,7 +12,9 @@
   <depend>hit_nav_interfaces</depend>
   <depend>geometry_msgs</depend>
   <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
   <exec_depend>python3-fastapi</exec_depend>
+  <exec_depend>python3-jsonschema</exec_depend>
   <exec_depend>python3-sqlalchemy</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
 
