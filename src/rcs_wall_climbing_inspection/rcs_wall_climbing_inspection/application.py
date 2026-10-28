@@ -20,7 +20,10 @@ from rcs_core_service.project import (
     ProjectRuntime,
 )
 from rcs_wall_climbing_inspection.initial_pose_publisher import InitialPosePublisher
-from rcs_wall_climbing_inspection.localization import LocalizationService
+from rcs_wall_climbing_inspection.localization import (
+    LocalizationService,
+    load_localization_layer_id,
+)
 from rcs_wall_climbing_inspection.operation_catalog import (
     OPCODE_SCHEMA_TOPIC,
     OPERATION_CATALOG_PATH_ENV,
@@ -62,6 +65,7 @@ class WallClimbingApplication:
         return {}
 
     def start(self, runtime: ProjectRuntime) -> None:
+        localization_layer_id = load_localization_layer_id()
         operation_catalog = load_operation_catalog_from_environment()
         if operation_catalog is None:
             logger.warning(
@@ -86,7 +90,9 @@ class WallClimbingApplication:
         self._gateway = PlannerGateway(node)
         self._publisher = LatestPathPublisher(node)
         self._initial_pose_publisher = InitialPosePublisher(node)
-        self._localization = LocalizationService(self._initial_pose_publisher)
+        self._localization = LocalizationService(
+            self._initial_pose_publisher, layer_id=localization_layer_id
+        )
         self._service = CoveragePathService(
             runtime.database,
             self._gateway,
@@ -95,6 +101,7 @@ class WallClimbingApplication:
         latest = self._service.latest()
         if latest is not None:
             self._publisher.publish(latest)
+        runtime.localization.register(self._localization)
         logger.info(
             "event=project_started project=wall_climbing_inspection version=%s",
             __version__,

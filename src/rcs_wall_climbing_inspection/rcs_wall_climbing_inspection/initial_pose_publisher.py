@@ -20,6 +20,7 @@ from rclpy.qos import (
     ReliabilityPolicy,
 )
 
+from rcs_core_service.extensions.localization import DependencyError
 from rcs_wall_climbing_inspection.models import InitialPoseInput
 
 INITIAL_POSE_TOPIC = "/initialpose"
@@ -70,6 +71,12 @@ class InitialPosePublisher:
         )
 
     def publish(self, pose: InitialPoseInput) -> None:
+        if self._publisher.get_subscription_count() == 0:
+            raise DependencyError(
+                "no localization subscriber is available on /initialpose",
+                code="dependency_unavailable",
+                details={"topic": INITIAL_POSE_TOPIC},
+            )
         stamp = self._node.get_clock().now().to_msg()
         self._publisher.publish(build_initial_pose(pose, stamp))
 

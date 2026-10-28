@@ -9,6 +9,7 @@ PUBLIC_CORE_MODULES = {
     "rcs_core_service.extensions.http",
     "rcs_core_service.extensions.ros",
     "rcs_core_service.extensions.parameter_references",
+    "rcs_core_service.extensions.localization",
 }
 ROS_BOUNDARY_FILES = {
     PACKAGE_ROOT / "application.py",

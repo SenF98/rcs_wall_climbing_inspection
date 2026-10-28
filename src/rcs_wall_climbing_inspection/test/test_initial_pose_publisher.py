@@ -10,6 +10,7 @@ from rclpy.qos import (
     ReliabilityPolicy,
 )
 
+from rcs_core_service.extensions.localization import DependencyError
 from rcs_wall_climbing_inspection.initial_pose_publisher import (
     COVARIANCE_SIZE,
     INITIAL_POSE_QOS,
@@ -25,6 +26,10 @@ from rcs_wall_climbing_inspection.models import InitialPoseInput
 class FakeROSPublisher:
     def __init__(self) -> None:
         self.messages: list[PoseWithCovarianceStamped] = []
+        self.subscription_count = 1
+
+    def get_subscription_count(self) -> int:
+        return self.subscription_count
 
     def publish(self, message: PoseWithCovarianceStamped) -> None:
         self.messages.append(message)
@@ -135,3 +140,16 @@ def test_close_destroys_the_publisher() -> None:
     publisher.close()
 
     assert node.destroyed is node.publisher
+
+
+def test_missing_subscriber_does_not_publish() -> None:
+    node = FakeNode()
+    node.publisher.subscription_count = 0
+    publisher = InitialPosePublisher(node)  # type: ignore[arg-type]
+
+    with pytest.raises(DependencyError) as caught:
+        publisher.publish(InitialPoseInput(x=1.0, y=2.0, theta=0.0))
+
+    assert caught.value.code == "dependency_unavailable"
+    assert caught.value.details == {"topic": "/initialpose"}
+    assert node.publisher.messages == []

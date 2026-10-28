@@ -16,17 +16,29 @@ Scheduler，应在客户 BOM 中另行 pin 精确 commit 或 delivery tag。
 - 只保存最新一条成功路径，失败时保留上一条记录
 - 通过 transient-local ROS topic 发布最新成功路径
 - 通过 HTTP 生成路径和查询最新路径
+- 通过 Platform 统一重定位接口发布 `/initialpose`
 
 ## HTTP API
 
 - `POST /rcs/api/v1/wall-climbing/coverage-path/generate`
 - `GET /rcs/api/v1/wall-climbing/coverage-path/latest`
+- `POST /rcs/api/v1/robot/global-localization`（前端 main 使用的统一入口）
+- `POST /rcs/api/v1/wall-climbing/localization/initial-pose`（保留的旧入口）
+
+重定位发布 `geometry_msgs/msg/PoseWithCovarianceStamped` 到 `/initialpose`。
+统一入口支持局部初始位姿：`use_global_localization: false`，或省略该字段。
+请求全局搜索（`true`）返回 400；该话题协议无法表达全局搜索。
+`WALL_LOCALIZATION_LAYER_ID` 指定当前部署地图的 `floor_number`，默认 `0`；
+前端发送的 `layer_id` 必须与之相同。切换该配置不会替定位节点加载地图。
+没有发现话题订阅者时返回 503；成功返回的 `data.status: published` 只表示消息已发布，
+不表示定位已收敛。前端 main 暂仍显示“重定位成功”，应按此提交语义理解。
 
 ## ROS 契约
 
 - `hit_nav_interfaces/srv/ApplyPlannerConfig`
 - `hit_nav_interfaces/srv/GenerateCoveragePath`
 - `/wall_climbing/coverage_path/latest` (`nav_msgs/msg/Path`，reliable、transient-local、depth 1)
+- `/initialpose` (`geometry_msgs/msg/PoseWithCovarianceStamped`，reliable、volatile、depth 10)
 
 项目不订阅 ROS topic。最新路径仅在成功生成后发布一次；项目启动时如果数据库中
 已有最新路径，也会重新发布一次，供后启动的订阅者读取。
@@ -53,7 +65,7 @@ ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 
 ## Core / Platform 版本升级
 
-当前源码组合为 Wall `0.4.0`、Platform/Core `0.18.1`，Project API `5`、Core schema `9`、
+当前源码组合为 Wall `0.4.1`、Platform/Core `0.18.2`，Project API `5`、Core schema `9`、
 VCU interfaces `2.0.0`。本次是破坏性依赖升级，不能直接复用旧数据库或旧 VCU。
 部署前必须按 [升级步骤](docs/platform-upgrade-0.18.1.md) 备份、导出真实操作码，
 确认 VCU 2.0 联调通过并重新 provision 数据库。源码版本更新不代表已创建发布 tag。

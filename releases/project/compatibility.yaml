@@ -1,9 +1,9 @@
 schema_version: 1
-project_version: 0.4.0
+project_version: 0.4.1
 ros_distribution: humble
 project_api_version: 5
 components:
-  rcs_core_service: '>=0.18.1,<0.19.0'
+  rcs_core_service: '>=0.18.2,<0.19.0'
   hit_nav_interfaces: '>=1.0.0,<2.0.0'
   vcu_interfaces: '>=2.0.0,<3.0.0'
   slam_center_msgs: '>=2.0.9001,<3.0.0'
@@ -13,6 +13,10 @@ contracts:
   generate_path_service: /generateCoveragePath_srv
   latest_path_topic: /wall_climbing/coverage_path/latest
   initial_pose_topic: /initialpose
+  localization_http_path: /rcs/api/v1/robot/global-localization
+  localization_transport: topic
+  localization_layer_id_env: WALL_LOCALIZATION_LAYER_ID
+  localization_global_search: unsupported
   operation_catalog_topic: /common/opcode_schema_json
   operation_catalog_path_env: WALL_OPERATION_CATALOG_PATH
   operation_catalog_owner: deployment

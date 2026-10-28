@@ -22,6 +22,7 @@ from rcs_core_service.project import (
     ProjectRuntime,
 )
 from rcs_wall_climbing_inspection.application import WallClimbingApplication
+from rcs_wall_climbing_inspection.localization import LOCALIZATION_LAYER_ID_ENV
 from rcs_wall_climbing_inspection.operation_catalog import (
     OPCODE_SCHEMA_TOPIC,
     OPERATION_CATALOG_PATH_ENV,
@@ -94,8 +95,9 @@ class FakeInitialPosePublisher:
 
 
 class FakeLocalizationService:
-    def __init__(self, publisher: object) -> None:
+    def __init__(self, publisher: object, *, layer_id: int = 0) -> None:
         self.publisher = publisher
+        self._layer_id = layer_id
 
 
 class FakeCoveragePathService:
@@ -146,6 +148,7 @@ def _runtime() -> tuple[ProjectRuntime, FakeNode]:
 
 
 def _install_start_fakes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(LOCALIZATION_LAYER_ID_ENV, raising=False)
     FakeGateway.instances.clear()
     FakeLatestPathPublisher.instances.clear()
     monkeypatch.setattr(
@@ -253,6 +256,27 @@ def test_configured_catalog_is_published_once_and_stop_closes_it(
 
     assert node.destroyed == [node.publisher]
     assert application._operation_catalog_publisher is None
+
+
+def test_composition_registers_localization_and_clears_it_on_stop(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_start_fakes(monkeypatch)
+    monkeypatch.delenv(OPERATION_CATALOG_PATH_ENV, raising=False)
+    monkeypatch.setenv(LOCALIZATION_LAYER_ID_ENV, "3")
+    runtime, _ = _runtime()
+    application = WallClimbingApplication()
+    composition = ProjectComposition(runtime, application)
+
+    composition.start()
+
+    assert runtime.localization.backend is application._localization
+    assert application._localization is not None
+    assert application._localization._layer_id == 3
+
+    composition.stop()
+
+    assert runtime.localization.backend is None
 
 
 def test_invalid_catalog_blocks_start_before_publisher_creation(
