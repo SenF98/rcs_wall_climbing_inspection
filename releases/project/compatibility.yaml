@@ -1,5 +1,5 @@
 schema_version: 1
-project_version: 0.4.1
+project_version: 0.4.2
 ros_distribution: humble
 project_api_version: 5
 components:
@@ -15,7 +15,7 @@ contracts:
   initial_pose_topic: /initialpose
   localization_http_path: /rcs/api/v1/robot/global-localization
   localization_transport: topic
-  localization_layer_id_env: WALL_LOCALIZATION_LAYER_ID
+  localization_layer_id_handling: ignored
   localization_global_search: unsupported
   operation_catalog_topic: /common/opcode_schema_json
   operation_catalog_path_env: WALL_OPERATION_CATALOG_PATH

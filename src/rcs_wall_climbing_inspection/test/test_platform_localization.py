@@ -18,10 +18,6 @@ from rcs_core_service.extensions.database import DatabaseManager, create_core_sc
 from rcs_core_service.extensions.http import create_http_app
 from rcs_core_service.project import ProjectComposition, ProjectRuntime
 from rcs_wall_climbing_inspection.application import WallClimbingApplication
-from rcs_wall_climbing_inspection.localization import (
-    LOCALIZATION_LAYER_ID_ENV,
-    load_localization_layer_id,
-)
 from rcs_wall_climbing_inspection.operation_catalog import OPERATION_CATALOG_PATH_ENV
 
 
@@ -48,7 +44,7 @@ class UnusedPlannerResource:
 @pytest.fixture
 def localization_app(tmp_path, monkeypatch):
     monkeypatch.delenv(OPERATION_CATALOG_PATH_ENV, raising=False)
-    monkeypatch.setenv(LOCALIZATION_LAYER_ID_ENV, "3")
+    monkeypatch.delenv("WALL_LOCALIZATION_LAYER_ID", raising=False)
     monkeypatch.setattr(application_module, "PlannerGateway", UnusedPlannerResource)
     monkeypatch.setattr(application_module, "LatestPathPublisher", UnusedPlannerResource)
     publisher = Publisher()
@@ -117,16 +113,7 @@ async def test_common_endpoint_publishes_wall_pose(localization_app, mode):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "options,field",
-    [
-        ({"layer_id": 3, "use_global_localization": True}, "use_global_localization"),
-        ({"layer_id": 4, "use_global_localization": False}, "layer_id"),
-    ],
-)
-async def test_unsupported_options_are_rejected_before_publish(
-    localization_app, options, field
-):
+async def test_global_search_is_rejected_before_publish(localization_app):
     app, publisher = localization_app
     async with AsyncClient(
         transport=ASGITransport(app=app, raise_app_exceptions=False),
@@ -134,12 +121,18 @@ async def test_unsupported_options_are_rejected_before_publish(
     ) as client:
         response = await client.post(
             "/rcs/api/v1/robot/global-localization",
-            json={"x": 1, "y": 2, "theta": 0, **options},
+            json={
+                "x": 1,
+                "y": 2,
+                "theta": 0,
+                "layer_id": 1,
+                "use_global_localization": True,
+            },
         )
 
     assert response.status_code == 400
     assert response.json()["data"]["error"] == "invalid_input"
-    assert response.json()["data"]["field"] == field
+    assert response.json()["data"]["field"] == "use_global_localization"
     assert publisher.messages == []
 
 
@@ -174,19 +167,38 @@ async def test_both_endpoints_report_missing_subscriber(
     assert publisher.messages == []
 
 
-@pytest.mark.parametrize("value", ["invalid", "1.5", "2147483648", "-2147483649"])
-def test_invalid_layer_configuration_is_rejected(monkeypatch, value):
-    monkeypatch.setenv(LOCALIZATION_LAYER_ID_ENV, value)
-    with pytest.raises(ValueError, match=LOCALIZATION_LAYER_ID_ENV):
-        load_localization_layer_id()
+@pytest.mark.asyncio
+@pytest.mark.parametrize("layer_field", ["layer_id", "layerId"])
+@pytest.mark.parametrize("layer_id", [1, 3, -1])
+async def test_frontend_layer_does_not_block_initial_pose(
+    localization_app, layer_field, layer_id
+):
+    app, publisher = localization_app
+    body = {
+        "x": 2.386257768152962,
+        "y": 2.4167965705140846,
+        "theta": -1.4390319216600422,
+        "use_global_localization": False,
+        layer_field: layer_id,
+    }
+    async with AsyncClient(
+        transport=ASGITransport(app=app, raise_app_exceptions=False),
+        base_url="http://testserver",
+    ) as client:
+        response = await client.post(
+            "/rcs/api/v1/robot/global-localization", json=body
+        )
 
-
-@pytest.mark.parametrize("value", ["3", "-1", "2147483647", "-2147483648"])
-def test_layer_configuration_accepts_int32(monkeypatch, value):
-    monkeypatch.setenv(LOCALIZATION_LAYER_ID_ENV, value)
-    assert load_localization_layer_id() == int(value)
-
-
-def test_default_deployed_layer_is_zero(monkeypatch):
-    monkeypatch.delenv(LOCALIZATION_LAYER_ID_ENV, raising=False)
-    assert load_localization_layer_id() == 0
+    assert response.status_code == 200
+    assert response.json()["data"]["status"] == "published"
+    assert len(publisher.messages) == 1
+    message = publisher.messages[0]
+    assert message.header.frame_id == "map"
+    assert message.pose.pose.position.x == body["x"]
+    assert message.pose.pose.position.y == body["y"]
+    assert message.pose.pose.orientation.z == pytest.approx(
+        math.sin(body["theta"] / 2)
+    )
+    assert message.pose.pose.orientation.w == pytest.approx(
+        math.cos(body["theta"] / 2)
+    )

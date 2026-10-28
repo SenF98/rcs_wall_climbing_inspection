@@ -28,8 +28,9 @@ Scheduler，应在客户 BOM 中另行 pin 精确 commit 或 delivery tag。
 重定位发布 `geometry_msgs/msg/PoseWithCovarianceStamped` 到 `/initialpose`。
 统一入口支持局部初始位姿：`use_global_localization: false`，或省略该字段。
 请求全局搜索（`true`）返回 400；该话题协议无法表达全局搜索。
-`WALL_LOCALIZATION_LAYER_ID` 指定当前部署地图的 `floor_number`，默认 `0`；
-前端发送的 `layer_id` 必须与之相同。切换该配置不会替定位节点加载地图。
+统一请求中的 `layer_id`（也接受 `layerId`）由 Wall 兼容接收，不参与话题发布校验，
+也不执行切图；`/initialpose` 消息没有对应字段。无需配置 `WALL_LOCALIZATION_LAYER_ID`，
+旧配置即使保留也不再读取。
 没有发现话题订阅者时返回 503；成功返回的 `data.status: published` 只表示消息已发布，
 不表示定位已收敛。前端 main 暂仍显示“重定位成功”，应按此提交语义理解。
 
@@ -65,10 +66,11 @@ ros2 run rcs_wall_climbing_inspection rcs_wall_climbing_inspection
 
 ## Core / Platform 版本升级
 
-当前源码组合为 Wall `0.4.1`、Platform/Core `0.18.2`，Project API `5`、Core schema `9`、
-VCU interfaces `2.0.0`。本次是破坏性依赖升级，不能直接复用旧数据库或旧 VCU。
+当前源码组合为 Wall `0.4.2`、Platform/Core `0.18.2`，Project API `5`、Core schema `9`、
+VCU interfaces `2.0.0`。从 Wall `0.3.0` 及更早版本升级时，不能直接复用旧数据库或旧 VCU；
 部署前必须按 [升级步骤](docs/platform-upgrade-0.18.1.md) 备份、导出真实操作码，
-确认 VCU 2.0 联调通过并重新 provision 数据库。源码版本更新不代表已创建发布 tag。
+确认 VCU 2.0 联调通过并重新 provision 数据库。`0.4.1` 到 `0.4.2` 仅修复话题重定位的
+层号限制，不需要再次迁移数据库或升级 Platform。
 
 操作码不再由 Core 数据库管理。部署可以设置 `WALL_OPERATION_CATALOG_PATH` 指向确认过的
 完整 JSON 目录，由 Wall 以 transient-local 方式发布到 `/common/opcode_schema_json`；

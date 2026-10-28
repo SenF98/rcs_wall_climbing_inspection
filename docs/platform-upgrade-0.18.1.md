@@ -1,4 +1,4 @@
-# Wall 0.4.1 / Platform 0.18.2 升级
+# Wall 0.4.2 / Platform 0.18.2 升级
 
 本文件是本次执行方案。此前的 `platform-upgrade-0.10.1-to-0.18.0.md` 是历史评估，
 不代表本次最终选择。上游 `v0.18.2` 在 2026-10-28 发布，锁定提交为 `398537c`；
@@ -9,7 +9,7 @@
 
 | 项目 | 旧交付 | 本次源码 |
 | --- | --- | --- |
-| Wall | 0.3.0 | 0.4.1 |
+| Wall | 0.3.0 | 0.4.2 |
 | Platform/Core | 0.10.1 | 0.18.2 |
 | Project API | 3 | 5 |
 | 数据库 schema | 4 | 9 |
@@ -17,7 +17,9 @@
 | 操作码来源 | operation_config 表 / HTTP CRUD | ROS 完整目录快照 / 只读 HTTP |
 
 Wall 新增 API 5 的空参数资源声明，规划、最新路径和旧重定位入口保持兼容。
-0.4.1 将话题重定位接入 Platform 统一入口，并增加订阅者及模式、地图层号校验。
+0.4.1 将话题重定位接入 Platform 统一入口，并增加订阅者及模式校验。
+0.4.2 移除 0.4.1 额外引入的地图层号限制及环境变量要求；Platform 仍固定为 0.18.2，
+从 0.4.1 升级无需再次迁移数据库。
 Core 新增依赖 `slam_center_msgs`；离线 wheelhouse 新增 `numpy` 和 `lz4`。
 0.18.1 按 PCD 规范解码 LZF，保留 LZ4 兼容读取旧文件。
 
@@ -107,17 +109,12 @@ QoS 是 KEEP_LAST(1)、RELIABLE、TRANSIENT_LOCAL，修改文件后重启 Wall�
 
 前端 main 调用 `POST /rcs/api/v1/robot/global-localization`。Wall 启动时向 Platform
 注册话题后端，将局部重定位请求发布到 `/initialpose`，不会调用 `/slam/set_map`。
-部署时核对定位节点当前加载地图的 `floor_number`，设置：
-
-```bash
-# 示例值 3 必须替换为车端实际地图层号；不设置时默认为 0。
-export WALL_LOCALIZATION_LAYER_ID=3
-```
-
-systemd 同样需使用 `Environment=` 或 `EnvironmentFile=`。该配置仅校验请求所选地图，
-不通知定位节点切换地图。前端应选择对应底图并使用“局部重定位”；
+前端应选择对应底图并使用“局部重定位”；
 `use_global_localization: false` 或省略该字段时发布初始位姿，显式 `true` 返回 400。
-`layer_id`（也接受 `layerId`）不匹配时返回 400，不发布消息。
+`layer_id`（也接受 `layerId`）为统一请求的兼容字段，Wall 不用它校验或切换地图；
+只将 `x、y、theta` 转换为 `map` 坐标系下的初始位姿。
+不再需要 `WALL_LOCALIZATION_LAYER_ID`，已有设置会被忽略。
+Platform 默认 `/slam/set_map` 服务后端仍保留原有层号处理，不受此修复影响。
 
 没有发现 `/initialpose` 订阅者时，统一入口及保留的旧入口都返回 503。
 成功响应保留 `data.success: true`，并给出 `status: published`、`transport: topic`、
@@ -136,7 +133,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest src/rcs_wall_climbing_inspection/tes
 pyright --project pyrightconfig.json
 ruff check --no-cache src/rcs_wall_climbing_inspection
 ./scripts/validate-package-config.sh
-./scripts/check-release-version.sh v0.4.1
+./scripts/check-release-version.sh v0.4.2
 ```
 
 ARM64 成品还需走原生 ARM64 CI 的 wheelhouse 和 verify-deb 校验。回退时停止新服务，
