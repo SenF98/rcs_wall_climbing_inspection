@@ -1,5 +1,5 @@
 schema_version: 1
-project_version: 0.4.2
+project_version: 0.4.3
 ros_distribution: humble
 project_api_version: 5
 components:
